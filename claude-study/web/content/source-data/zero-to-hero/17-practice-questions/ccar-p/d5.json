@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "track": "CCAR-P",
+  "domain": 5,
+  "unofficial": true,
+  "notice": "Independently authored practice questions. Not official Anthropic exam content and not drawn from any exam.",
+  "questions": [
+    {
+      "id": "CCAR-P-D5-001",
+      "objective": "CCAR-P-5.1",
+      "type": "multiple",
+      "select": 3,
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Kestrel Payments is designing guardrails for a merchant-support assistant that can look up transactions and issue small goodwill credits up to a fixed limit.",
+      "question": "Which THREE controls form a sound layered guardrail design? (Choose 3.)",
+      "options": {
+        "A": "Log every credit the assistant issues and have finance reconcile totals against the limits at month end",
+        "B": "Enforce credit caps and daily per-merchant totals in the credit tool's backend, independent of the model",
+        "C": "Put the credit limits in a dedicated system-prompt section and instruct the assistant to refuse any request above them",
+        "D": "Screen inputs with a lightweight classifier for abuse and injection patterns before the main model call",
+        "E": "Scan outputs for sensitive data such as full card numbers before they reach the user"
+      },
+      "answer": [
+        "B",
+        "D",
+        "E"
+      ],
+      "explanation": "Effective guardrails are layered and the strongest ones are deterministic. Input screening (for example a fast classifier for abuse or injection patterns) reduces risk early. Hard limits enforced in the credit tool's backend (amount caps, per-merchant daily totals) hold regardless of what the model says. Output checks for sensitive data such as full card numbers stop leakage. Limits stated only in the prompt are guidance rather than enforcement, and month-end reconciliation detects overspend only after it has happened.",
+      "why_incorrect": {
+        "A": "Reconciliation is a useful detective control, but it finds overspend weeks after the money has gone rather than preventing it.",
+        "C": "A prompt rule is guidance the model can be talked out of; the limit has to be enforced in the backend where the credit is issued."
+      },
+      "module": "12-ai-security/14-enterprise-deployment-controls.md",
+      "references": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-002",
+      "objective": "CCAR-P-5.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Fourth Coffee's public chatbot occasionally gets attempts to make it write abusive content about competitors. The team wants a cheap pre-screen before the main model runs.",
+      "question": "Which design is most appropriate?",
+      "options": {
+        "A": "Add a firm instruction to the main system prompt telling the assistant to decline requests for abusive content about competitors",
+        "B": "A fast, low-cost model call that classifies each input against a defined policy and routes flagged inputs to a safe fallback",
+        "C": "A maintained blocklist of competitor names and abusive terms, updated weekly from flagged chats, that rejects matching messages before the main model runs",
+        "D": "Let the main model answer every message, then run a moderation classifier on the output and swap any abusive reply for a polite refusal"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "A common harmlessness-screening pattern is a fast, low-cost model call that classifies user input against a defined policy and returns a structured verdict, with flagged inputs routed to a safe response or review. It runs before the main model, adds little latency and can be tuned and evaluated independently. Blocklists alone are easy to evade, screening only after generation wastes cost, and an instruction in the main prompt is not an independent screen.",
+      "why_incorrect": {
+        "A": "A prompt instruction relies on the main model itself, so it adds no cheap independent check that can be tuned and evaluated separately.",
+        "C": "Keyword lists are evaded by paraphrase and also block legitimate questions that mention competitors by name.",
+        "D": "Output screening is a useful second layer, but it is not a pre-screen: every abusive prompt still pays for a full main-model generation."
+      },
+      "module": "12-ai-security/02-prompt-injection.md",
+      "references": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-003",
+      "objective": "CCAR-P-5.1",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Proseware's coding agent runs shell commands in CI. A security review asks how to prevent it from exfiltrating secrets to arbitrary internet hosts if it is manipulated by malicious content in a dependency's README.",
+      "question": "Which guardrail is most effective?",
+      "options": {
+        "A": "Route every shell command through a second model that checks whether it looks like exfiltration before the command runs",
+        "B": "Scan CI logs after each run for outbound requests to unknown hosts and rotate any secret that appears to have been exposed",
+        "C": "Run the agent in a sandbox whose egress is restricted to an allowlist of required hosts, with only the minimum secrets available",
+        "D": "Add a system-prompt rule forbidding the transfer of credentials and tell the agent to treat dependency READMEs as untrusted data"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Network and filesystem isolation enforced by the environment is a hard boundary that holds even if the agent is manipulated. Running the agent in a sandbox whose egress is restricted to an allowlist of required hosts, with no secrets mounted beyond those strictly needed, prevents exfiltration regardless of the model's behaviour. Prompt warnings and post-hoc log review do not prevent the action, and a second model reviewing commands can itself be fooled by obfuscation.",
+      "why_incorrect": {
+        "A": "A model-based reviewer is probabilistic and can be fooled by obfuscated commands; it is not a hard boundary.",
+        "B": "Detection and rotation after the run limit damage but do not prevent the secret from leaving.",
+        "D": "Good hygiene, but instructions can be overridden by injected content; they do not block network access."
+      },
+      "module": "12-ai-security/07-supply-chain-risks.md",
+      "references": [
+        "https://code.claude.com/docs/en/sandboxing",
+        "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-004",
+      "objective": "CCAR-P-5.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "Civic Benefits Agency's guardrail classifier blocks 6% of legitimate questions about domestic-violence support services, frustrating vulnerable users.",
+      "question": "What is the best response?",
+      "options": {
+        "A": "Add legitimate sensitive-topic queries to the guardrail eval, refine the policy with allowed and disallowed examples, and give borderline cases a helpful safe reply",
+        "B": "Add domestic-violence keywords to an allowlist so matching queries skip the guardrail and go straight to the main model, with weekly spot checks of the bypassed traffic",
+        "C": "Keep the hard block but rewrite the refusal message so it lists the support hotlines that blocked users should call instead",
+        "D": "Lower the classifier's blocking threshold across the board until the false-positive rate on support questions falls below one per cent"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Guardrails have false positives as well as false negatives, and both need measurement. The team should build an evaluation set that includes legitimate sensitive-topic queries, tune the policy and classifier prompt with examples of allowed versus disallowed requests, and route borderline cases to a safe, helpful response (for example signposting support services) rather than a hard block. Loosening the threshold everywhere or adding a keyword bypass trades one harm for another, and a friendlier refusal still blocks the question.",
+      "why_incorrect": {
+        "B": "A keyword bypass is easily abused by anyone who includes the phrase, and weekly spot checks find misuse only afterwards.",
+        "C": "Signposting helps, but legitimate questions are still refused; the policy and classifier causing the false positives are left unchanged.",
+        "D": "A global threshold change trades false positives for false negatives on every topic, letting genuinely harmful requests through."
+      },
+      "module": "12-ai-security/14-enterprise-deployment-controls.md",
+      "references": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-005",
+      "objective": "CCAR-P-5.2",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Adatum Pharma's research agent can browse the web, read internal documents and send email. A threat-modelling workshop is identifying the most serious failure mode.",
+      "question": "Which risk combination is most serious and why?",
+      "options": {
+        "A": "Stale internal documents, because the agent may combine outdated procedures with current web content and give researchers conflicting guidance",
+        "B": "Unbounded browsing loops, because the agent can fetch hundreds of pages per task and exhaust the monthly API budget",
+        "C": "Hallucinated citations in research summaries, because scientists may rely on fabricated papers in regulatory submissions",
+        "D": "Untrusted web content, access to internal documents and the ability to email externally together enable injection-driven data exfiltration"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "The most dangerous combination in agentic systems is access to private data, exposure to untrusted content and the ability to communicate externally. Together they allow an indirect prompt injection in a web page to instruct the agent to read internal documents and email them out. Breaking any leg of that combination, for example by removing external email or isolating untrusted content from private data access, sharply reduces risk.",
+      "why_incorrect": {
+        "A": "Content freshness affects answer quality, but it does not combine untrusted input with a path for data to leave the company.",
+        "B": "Runaway cost is a genuine operational risk, but it is bounded by spend caps and is recoverable, unlike leaked data.",
+        "C": "A real quality risk, but it is caught by citation checks and review; it is far less severe than silent data exfiltration."
+      },
+      "module": "12-ai-security/01-llm-threat-modelling.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+        "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-006",
+      "objective": "CCAR-P-5.2",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "concept",
+      "scenario": "A product manager at Wingtip Toys says 'Claude is deterministic if we use the same prompt, so we can skip regression testing after we change unrelated code'.",
+      "question": "Which TWO statements correct this misunderstanding? (Choose 2.)",
+      "options": {
+        "A": "Regression testing can be limited to model version changes, because application code outside the prompt does not affect outputs",
+        "B": "Prompt caching returns stored outputs for repeated prompts, so identical requests give identical responses until the cache expires",
+        "C": "Changes to surrounding code such as retrieval or templates change the model's inputs, so regression evaluation is still needed",
+        "D": "Setting `temperature` to 0 makes outputs repeatable, so the team needs to re-test when the prompt text changes but not after code changes",
+        "E": "Outputs can vary between runs with identical inputs, so quality should be measured statistically over a test set rather than by exact matching"
+      },
+      "answer": [
+        "C",
+        "E"
+      ],
+      "explanation": "LLM outputs can vary between runs even with the same input, and current models do not accept sampling parameters such as `temperature` to force determinism. Systems should therefore be evaluated statistically over a test set rather than by exact output matching. Separately, changes to surrounding code (retrieval, tool results, templates) change what the model sees, so regression tests remain necessary.",
+      "why_incorrect": {
+        "A": "Code outside the prompt, such as retrieval or templating, changes what the model receives, so it can change outputs.",
+        "B": "Prompt caching reuses the processed input prefix to cut cost and latency; it does not store or replay outputs.",
+        "D": "Current models reject sampling parameters such as `temperature` with an error, and even where accepted it never guaranteed identical outputs."
+      },
+      "module": "01-ai-and-llm-fundamentals/07-capabilities-and-limitations.md",
+      "references": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-007",
+      "objective": "CCAR-P-5.2",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Tailspin Insurance's claims agent runs unattended overnight. One night it loops on a failing tool for six hours, consuming a large share of the monthly budget.",
+      "question": "Which TWO controls address this failure mode? (Choose 2.)",
+      "options": {
+        "A": "Enable server-side compaction so the agent keeps a summary of its earlier failed attempts in context during long runs",
+        "B": "Switch to a more capable model at higher effort so the agent recognises repeated failures and changes its approach",
+        "C": "Enforce per-task caps on iterations, elapsed time and spend outside the model, with alerting on abnormal usage",
+        "D": "Move the job to business hours so an operator can watch the usage dashboard and cancel runaway tasks by hand",
+        "E": "Return explicit error results from failing tools and define when the agent should stop and escalate"
+      },
+      "answer": [
+        "C",
+        "E"
+      ],
+      "explanation": "Unbounded consumption is a recognised LLM risk. Agents need hard limits on iterations, wall-clock time and spend per task, enforced outside the model, plus alerting when usage deviates from normal. Tools should return clear error results so the agent can stop or escalate rather than retry blindly. More capable models, context management or manual supervision do not reliably prevent runaway loops.",
+      "why_incorrect": {
+        "A": "Compaction manages context length; it does not cap iterations, time or spend.",
+        "B": "A stronger model may loop less often, but nothing bounds the run when it does; limits have to be enforced outside the model.",
+        "D": "Manual watching is unreliable and gives up the overnight capacity the team wanted; automated caps and alerts do the job."
+      },
+      "module": "10-agentic-ai/07-agent-reliability.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-008",
+      "objective": "CCAR-P-5.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "Lucerne Publishing's summarisation tool sometimes produces summaries of long manuscripts that omit the final chapters, while still reading confidently.",
+      "question": "Which limitation is most likely at play, and how should it be mitigated?",
+      "options": {
+        "A": "Prompt caching is serving a stale prefix from an earlier, shorter draft; disable caching for manuscript requests and re-run them",
+        "B": "Uneven coverage of long inputs or silent truncation; check the full text is sent, then summarise per chapter and merge results",
+        "C": "The output limit is cutting the summary short; raise `max_tokens` so the model has room to cover the final chapters as well",
+        "D": "The context window is too small for whole manuscripts; move to a model with a larger window and resend the full text in a single request"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Long-input tasks can suffer from uneven attention or from inputs that exceed what was actually sent (for example, the pipeline silently truncating to fit). The first check is whether the full manuscript reached the model; then decompose summarisation by chapter and merge, which gives each section full attention and makes omissions detectable. A confident tone is not evidence of completeness.",
+      "why_incorrect": {
+        "A": "Caching matches an exact prefix, so it cannot substitute a different draft; it does not change what the model reads.",
+        "C": "An output cut-off would end mid-sentence with a `max_tokens` stop reason; these summaries finish confidently but skip content.",
+        "D": "It skips the check of what was actually sent, and a single pass over a very long input still risks uneven coverage."
+      },
+      "module": "01-ai-and-llm-fundamentals/07-capabilities-and-limitations.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/chain-prompts"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-009",
+      "objective": "CCAR-P-5.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Woodgrove Bank's operations agent prepares wire-transfer corrections. Regulators expect a human to approve each correction, and analysts complain that approval screens show only 'Approve correction?'.",
+      "question": "Which human-in-the-loop design is most effective?",
+      "options": {
+        "A": "Group corrections by customer and let analysts approve each group in one step, with the full list of transfers behind an expandable link",
+        "B": "Let the agent execute corrections straight away and give analysts a same-day review screen showing each transfer and its evidence, with one-click reversal for any they reject",
+        "C": "Show the exact action, its evidence, the policy rule applied and any uncertainty, after deterministic validation, and record each approver's decision and rationale",
+        "D": "Auto-approve corrections when the model reports confidence above 95% and send the lower-confidence ones to analysts for approval"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Approval is only meaningful if the reviewer has what they need to decide. The approval step should present the exact action (accounts, amounts, before and after), the evidence the agent used, the policy rule applied and any uncertainty, and should record the approver's decision for audit. Deterministic validation runs before the human sees it. Approving in bulk or relying on the model's confidence undermines oversight.",
+      "why_incorrect": {
+        "A": "Group approval hides the detail behind a click and encourages rubber-stamping, weakening the per-correction approval regulators expect.",
+        "B": "Approval after execution is not approval, and wire transfers are not reliably reversible.",
+        "D": "Regulators expect a human to approve each correction, and model confidence is not a calibrated measure of correctness."
+      },
+      "module": "10-agentic-ai/05-human-in-the-loop.md",
+      "references": [
+        "https://www.anthropic.com/engineering/building-effective-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-010",
+      "objective": "CCAR-P-5.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Meridian Clinics uses Claude to draft responses to patient portal messages. Clinical staff review every draft, but review time is now the bottleneck.",
+      "question": "Which approach best reduces review burden without weakening oversight of risky messages?",
+      "options": {
+        "A": "Remove clinician review once drafts score above 90% on the eval, and reinstate it if patient complaints rise above the current baseline",
+        "B": "Add a second Claude pass that checks each draft against the clinic's guidelines, sending flagged drafts to clinicians and unflagged ones straight to patients",
+        "C": "Have clinicians review a random 10% sample of drafts each day, and send the rest directly to patients with an AI-drafted label",
+        "D": "Tier review by risk: full clinician review for symptom or medication drafts, lighter review or sampling for admin replies, and monitoring of the classifier"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Risk-based review focuses human attention where it matters. Classify messages by risk (for example clinical symptoms versus appointment logistics), require full clinician review of high-risk categories, and allow lighter review or sampling for low-risk administrative messages, with monitoring to verify the classification. Removing review, sampling at random or letting a second model decide what clinicians see ignores where the risk sits.",
+      "why_incorrect": {
+        "A": "A 90% aggregate score still means unreviewed errors on clinical messages, and complaints are a lagging signal of patient harm.",
+        "B": "Model review can help prioritise, but letting it decide which clinical drafts humans see removes oversight where it matters most.",
+        "C": "Random sampling treats a medication question like an appointment change, so most high-risk drafts reach patients unreviewed."
+      },
+      "module": "10-agentic-ai/05-human-in-the-loop.md",
+      "references": [
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-011",
+      "objective": "CCAR-P-5.3",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Northwind Lending added human approval to an agent's account-closure tool. Audits show approvers accept 99.7% of requests and median review time is four seconds.",
+      "question": "Which TWO actions best address this automation-bias risk? (Choose 2.)",
+      "options": {
+        "A": "Remove the approval step and replace it with a weekly audit of sampled closures, since approvers are not adding value",
+        "B": "Require approvers to confirm the specific facts that justify closure, shown alongside the evidence, rather than a single approve button",
+        "C": "Display the model's confidence score and reasoning prominently so approvers can focus on low-confidence requests",
+        "D": "Require two independent approvers for every closure so that one inattentive reviewer cannot approve alone",
+        "E": "Seed the approval queue with known-incorrect requests and measure reviewer catch rates"
+      },
+      "answer": [
+        "B",
+        "E"
+      ],
+      "explanation": "Very high acceptance with very short review times suggests rubber-stamping. Countermeasures include presenting the evidence and requiring approvers to confirm specific facts (not just click approve), inserting known-bad test cases to measure whether reviewers catch them, and tracking reviewer accuracy. Adding approvers, foregrounding the model's confidence or removing the step does not restore meaningful oversight.",
+      "why_incorrect": {
+        "A": "Closures happen before the audit sees them; the fix is to make approval meaningful, not to drop it.",
+        "C": "Foregrounding the model's confidence anchors reviewers on it and tends to increase automation bias.",
+        "D": "Two rubber-stampers are no better than one and double the cost; the problem is how reviewers engage, not how many there are."
+      },
+      "module": "12-ai-security/13-human-oversight.md",
+      "references": [
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-012",
+      "objective": "CCAR-P-5.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "concept",
+      "scenario": "An architect at Alpine Ski House is deciding which agent actions in a booking system should require human confirmation.",
+      "question": "Which principle should guide the decision?",
+      "options": {
+        "A": "Require confirmation for every write action, including holds and notes, so a human sees each change before it reaches the booking system",
+        "B": "Base it on reversibility and impact: irreversible, high-value or externally visible actions need approval; read-only and reversible ones proceed with logging",
+        "C": "Require confirmation for any action above a fixed monetary value, such as refunds over $500, and let every other booking action proceed automatically with logging",
+        "D": "Require confirmation when the model's self-reported confidence is low, so humans see the decisions most likely to be wrong"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Human-in-the-loop effort should scale with the consequences of an action: irreversible, high-impact or externally visible actions (refunds above a threshold, cancellations affecting other guests, messages to many customers) need confirmation, while read-only or easily reversible actions can proceed automatically with logging. Requiring confirmation for everything creates fatigue; requiring it for nothing removes oversight.",
+      "why_incorrect": {
+        "A": "Confirming trivial, reversible writes creates approval fatigue, which erodes attention on the actions that matter.",
+        "C": "A value threshold misses irreversible or externally visible actions with no price, such as cancelling other guests' bookings or mass messages.",
+        "D": "Self-reported confidence is poorly calibrated and says nothing about consequences; a confident mistake can still be irreversible."
+      },
+      "module": "10-agentic-ai/05-human-in-the-loop.md",
+      "references": [
+        "https://www.anthropic.com/engineering/building-effective-agents",
+        "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-013",
+      "objective": "CCAR-P-5.4",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Contoso Health is planning a Claude-based clinical documentation assistant in the United States that will process protected health information (PHI).",
+      "question": "Which TWO steps are prerequisites from a HIPAA perspective? (Choose 2.)",
+      "options": {
+        "A": "Obtain the provider's SOC 2 Type II report, which demonstrates the safeguards HIPAA requires of business associates",
+        "B": "Configure the integration for zero data retention, which removes the need for a BAA because the provider stores no PHI",
+        "C": "De-identify notes with a pattern-matching pass for names and dates, which takes the data outside HIPAA so no agreement is needed",
+        "D": "Design for minimum-necessary PHI, with access controls, audit logging and encryption across the data flow",
+        "E": "Execute a Business Associate Agreement with the provider that covers the specific services and features to be used"
+      },
+      "answer": [
+        "D",
+        "E"
+      ],
+      "explanation": "Under HIPAA, a covered entity sending PHI to a vendor needs a Business Associate Agreement (BAA) covering the specific services used, and the architecture must apply the minimum-necessary principle along with administrative, physical and technical safeguards (access control, audit logging, encryption). Zero data retention, an audit report or ad hoc de-identification does not substitute for the contractual and technical requirements. Confirm current eligibility of specific features with the provider, as of the date of design.",
+      "why_incorrect": {
+        "A": "An audit report is useful due diligence but is not the contractual BAA that HIPAA requires.",
+        "B": "Zero data retention reduces exposure, but the provider still processes PHI, so a BAA covering the services used is still required.",
+        "C": "Pattern matching does not meet HIPAA de-identification standards, and a documentation assistant needs identified clinical detail anyway."
+      },
+      "module": "13-enterprise-ai-architecture/05-data-governance-and-compliance.md",
+      "references": [
+        "https://www.nist.gov/privacy-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-014",
+      "objective": "CCAR-P-5.4",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Fabrikam Retail operates in the EU and wants Claude to personalise marketing emails using customer purchase history. The DPO asks for GDPR-aligned design.",
+      "question": "Which design choice best reflects GDPR principles?",
+      "options": {
+        "A": "Rely on consent captured in the general terms of service at sign-up, and send product categories rather than full order histories",
+        "B": "Send only the attributes needed for personalisation, document the lawful basis and processor terms, and suppress customers who have objected to direct marketing",
+        "C": "Pseudonymise customers by hashing names and emails before sending order histories, which takes the processing outside GDPR's scope",
+        "D": "Send full purchase histories under a signed data processing agreement, since the agreement makes the provider responsible for minimising and protecting what it receives"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "GDPR requires a lawful basis for processing, purpose limitation and data minimisation, among other principles. The design should send only the attributes needed for personalisation (for example product categories rather than full order history with addresses), document the lawful basis and processor arrangements, and honour objections to direct marketing. Sending everything 'in case it is useful' violates minimisation, and pseudonymised data remains personal data.",
+      "why_incorrect": {
+        "A": "Minimising to categories is right, but consent bundled into general terms is not valid consent, and objections to marketing are ignored.",
+        "C": "Hashed or pseudonymised data is still personal data under GDPR, and the rest of the history is sent unminimised.",
+        "D": "A processor agreement is needed, but data minimisation remains the controller's duty; it does not justify sending everything."
+      },
+      "module": "13-enterprise-ai-architecture/05-data-governance-and-compliance.md",
+      "references": [
+        "https://www.nist.gov/privacy-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-015",
+      "objective": "CCAR-P-5.4",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Civic Benefits Agency is a US government body that requires FedRAMP-authorised cloud services for production systems handling citizen data. A team has prototyped on the Claude API directly.",
+      "question": "What should the architect do before production?",
+      "options": {
+        "A": "Verify which Claude deployment path holds the required FedRAMP authorisation for this data as of the decision date, and use it",
+        "B": "Deploy through any major cloud marketplace listing for Claude, since the cloud provider's FedRAMP authorisation extends to every service in its catalogue",
+        "C": "Encrypt prompts client-side before sending them, so the service handles nothing but ciphertext and FedRAMP scope does not apply",
+        "D": "Proceed on the direct API, because the provider's SOC 2 and ISO 27001 reports cover the control families that FedRAMP assesses"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Government compliance regimes such as FedRAMP apply to the specific service and deployment used. The architect should confirm which Claude offering and deployment path (for example a cloud platform's government region or an authorised offering) holds the required authorisation level for the data involved, as of the decision date, and adjust the architecture accordingly. A prototype's success or the model's capability does not establish authorisation.",
+      "why_incorrect": {
+        "B": "FedRAMP authorisations apply to specific services, regions and impact levels, not to everything a cloud provider lists.",
+        "C": "The model must read plain text to process it, so client-side encryption of prompts is not workable and does not change authorisation scope.",
+        "D": "Overlapping controls are not an authorisation; FedRAMP requires the specific service to hold the required level."
+      },
+      "module": "13-enterprise-ai-architecture/05-data-governance-and-compliance.md",
+      "references": [
+        "https://code.claude.com/docs/en/third-party-integrations",
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-016",
+      "objective": "CCAR-P-5.4",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Harbourline Credit Union must ensure that model inference for EU members' data runs in a specified geography. The team is choosing between building a self-hosted proxy and using a provider-level control.",
+      "question": "Which approach is most appropriate, as of 2026-10-24?",
+      "options": {
+        "A": "Store prompts and responses in EU databases with a short retention period, so members' data at rest stays inside the region",
+        "B": "Run inference through a cloud platform's regional endpoint or inference profile in the required geography, and keep that configuration as evidence",
+        "C": "Pseudonymise member identifiers before each request so the data sent for inference no longer counts as personal data",
+        "D": "Route every request through a self-hosted proxy in an EU region, and record in the data protection impact assessment that model traffic now originates inside the EU"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Use the provider's own control for where inference runs rather than building around it. As of 2026-10-24 the Claude API's `inference_geo` parameter offers only `\"us\"` and `\"global\"`, so it cannot pin inference to the EU. Cloud platforms can: on Amazon Bedrock and Google-managed Claude models on Google Cloud, the endpoint or inference profile you call determines the inference region, and that deployment configuration is the audit evidence. A home-grown proxy cannot change where the provider runs inference, and keeping stored data in the EU says nothing about where inference ran.",
+      "why_incorrect": {
+        "A": "Data at rest in the EU is useful, but the requirement is about where inference runs, which this does not control.",
+        "C": "Pseudonymised data is still personal data, and the residency requirement applies regardless.",
+        "D": "Where traffic originates does not change where the provider runs inference."
+      },
+      "module": "13-enterprise-ai-architecture/05-data-governance-and-compliance.md",
+      "references": [
+        "https://platform.claude.com/docs/en/manage-claude/data-residency"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-017",
+      "objective": "CCAR-P-5.5",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Northwind Lending uses Claude to summarise applicant files for underwriters. An internal review asks whether the summaries could introduce bias.",
+      "question": "Which TWO practices best address bias and fairness risk? (Choose 2.)",
+      "options": {
+        "A": "Remove underwriters' discretion and approve or decline automatically from the summary so decisions are applied consistently",
+        "B": "Run counterfactual tests that vary only protected or proxy attributes and check whether summaries change materially",
+        "C": "Rely on the provider's published fairness evaluations and model card, which cover demographic bias across common tasks",
+        "D": "Have the model add a fairness self-assessment to each summary so underwriters can see whether bias was detected",
+        "E": "Exclude protected characteristics and known proxies from the summarisation inputs unless legally required"
+      },
+      "answer": [
+        "B",
+        "E"
+      ],
+      "explanation": "Fairness risk is measured, not assumed. Counterfactual testing (varying only protected or proxy attributes such as name, gender or postcode and checking whether summaries change materially) detects differential treatment. Excluding protected characteristics and known proxies from the summary's inputs where they are not legally required reduces the chance of influence. Relying on the model's general training or removing human underwriters does not address the risk.",
+      "why_incorrect": {
+        "A": "Consistency is not fairness; automating decisions removes oversight and can apply a biased summary at scale.",
+        "C": "General evaluations do not measure this prompt, data and use case; fairness has to be tested in context.",
+        "D": "A model's self-assessment is not a reliable measure of its own bias."
+      },
+      "module": "12-ai-security/12-ai-governance.md",
+      "references": [
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-018",
+      "objective": "CCAR-P-5.5",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "concept",
+      "scenario": "Fabrikam Retail's customer-facing assistant answers product questions. Legal asks how to meet transparency expectations.",
+      "question": "Which practice best supports transparency to end users?",
+      "options": {
+        "A": "Add a notice under each answer that it is AI-generated and may be inaccurate, and ask users to verify everything independently",
+        "B": "Disclose that users are talking to an AI, cite sources for factual answers where possible, and offer an easy route to a human",
+        "C": "Publish the full system prompt and model version on a help page so users can see exactly how the assistant is instructed",
+        "D": "Give the assistant a friendly human name and persona, and disclose AI involvement in the privacy policy that is linked from every page footer"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Transparency means users know they are interacting with an AI system, understand its limitations, and can reach a human or verify important information. Clear disclosure, citations or links to the source of factual answers, and an obvious escalation path achieve this. Burying the disclosure, publishing prompt internals or adding a generic disclaimer is not the transparency users need.",
+      "why_incorrect": {
+        "A": "Labelling helps, but without sources or a route to a human it shifts the whole burden of verification onto users.",
+        "C": "Prompt internals are not what users need to make informed decisions, and publishing them aids prompt attacks.",
+        "D": "A human persona with disclosure buried in a policy page misleads users about who they are talking to."
+      },
+      "module": "12-ai-security/12-ai-governance.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/citations",
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-019",
+      "objective": "CCAR-P-5.5",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Civic Benefits Agency's document-extraction step performs worse on applications written in non-standard English, leading to more requests for additional information from those applicants.",
+      "question": "What is the most appropriate response?",
+      "options": {
+        "A": "Measure accuracy by applicant segment, add representative cases to the eval, improve the prompt and examples, and send uncertain extractions to human review for now",
+        "B": "Keep optimising the overall accuracy metric, which already exceeds its target, and document the weaker results for non-standard English in the system's public model card",
+        "C": "Route applications detected as non-standard English to manual processing indefinitely, and leave the extraction step unchanged for others",
+        "D": "Translate every application into standard English with a preprocessing step before extraction, then re-measure overall accuracy"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "This is a disparate-impact problem: performance differs across groups in a way that creates burden. The response is to measure performance by segment with an eval set representing those applicants, address the cause (prompt guidance, examples, or translation where appropriate), and add human review for low-confidence extractions to prevent harm while improvements are made. Ignoring segment performance or only fixing the aggregate metric hides the problem.",
+      "why_incorrect": {
+        "B": "Documenting the gap is not fixing it; the aggregate metric hides the burden on the affected applicants.",
+        "C": "Permanent manual handling slows those applicants down without measuring or fixing the cause.",
+        "D": "Translation may help but is untested here, can introduce its own errors, and is judged on the aggregate metric that hid the problem."
+      },
+      "module": "12-ai-security/12-ai-governance.md",
+      "references": [
+        "https://www.nist.gov/itl/ai-risk-management-framework",
+        "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      ]
+    },
+    {
+      "id": "CCAR-P-D5-020",
+      "objective": "CCAR-P-5.4",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Kestrel Payments' risk committee requires that model inference for a new dispute-analysis service run on Amazon Bedrock under the company's existing AWS agreements and controls. The prototype, built on the Claude API, uses prompt caching, strict tool use, citations on policy PDFs, the server-side web search tool for current card-network bulletins, and the Files API to upload policy PDFs once and reference them by ID.",
+      "question": "Which TWO parts of the design must be re-planned before committing to Bedrock, as of 2026-10-24? (Choose 2.)",
+      "options": {
+        "A": "Prompt caching of the shared system prompt and the policy documents",
+        "B": "The server-side web search tool for current card-network bulletins",
+        "C": "Strict tool use to keep dispute-record tool arguments schema-valid",
+        "D": "Uploading policy PDFs once through the Files API and citing them by ID",
+        "E": "Citations on the policy PDFs so analysts can trace claims to a page"
+      },
+      "answer": [
+        "B",
+        "D"
+      ],
+      "explanation": "Feature availability differs by platform, so a compliance-driven platform choice must be checked against the design. As of 2026-10-24, Amazon Bedrock supports prompt caching, structured outputs and strict tool use, PDF input and citations, but not Anthropic's server-side web search tool or the Files API. The team needs another source of current bulletins, such as its own retrieval tool, and must send the PDFs in each request. Claude Platform on AWS, which Anthropic operates, is a separate offering whose fit with the committee's requirement would need its own review.",
+      "why_incorrect": {
+        "A": "Prompt caching is supported on Amazon Bedrock.",
+        "C": "Structured outputs and strict tool use are supported on Amazon Bedrock.",
+        "E": "PDF input and citations are supported on Amazon Bedrock."
+      },
+      "module": "06-claude-api/07-cloud-platforms.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock"
+      ]
+    }
+  ]
+}

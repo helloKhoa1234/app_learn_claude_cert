@@ -1,0 +1,12 @@
+{
+  "name": "claude-study-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix claude-study/web run dev -- --port 4173",
+    "build": "npm --prefix claude-study/web run build",
+    "test": "npm --prefix claude-study/web test",
+    "test:e2e": "npm --prefix claude-study/web run test:e2e",
+    "content:import": "node claude-study/web/scripts/import-content.mjs",
+    "content:sync": "npm --prefix claude-study/web run sync:content"
+  }
+}

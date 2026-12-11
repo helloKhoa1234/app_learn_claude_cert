@@ -1,0 +1,792 @@
+{
+  "schema_version": 1,
+  "track": "CCAR-P",
+  "domain": 3,
+  "unofficial": true,
+  "notice": "Independently authored practice questions. Not official Anthropic exam content and not drawn from any exam.",
+  "questions": [
+    {
+      "id": "CCAR-P-D3-001",
+      "objective": "CCAR-P-3.1",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Proseware's internal DevOps agent was connected to a cloud-provider MCP server that exposes 140 tools, including IAM policy editing, VPC deletion and billing changes. The agent's job is to answer engineers' questions about deployment status and recent log errors.",
+      "question": "Which TWO changes best address capability bloat in this configuration? (Choose 2.)",
+      "options": {
+        "A": "Run the MCP server with credentials scoped to read-only access for deployment status and logs",
+        "B": "Keep all tools but require a human confirmation before any tool whose name suggests a write or delete operation",
+        "C": "Allowlist the read-only status and log tools the agent needs, rather than loading the full 140-tool server",
+        "D": "Add a system-prompt policy forbidding destructive calls and alert the security team whenever one is attempted",
+        "E": "Keep all 140 tools but enable tool search with deferred loading, so destructive tools are rarely loaded into context"
+      },
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "Capability bloat is when an agent holds far more tools or permissions than its job needs, which widens the blast radius of mistakes and prompt injection (OWASP calls this excessive agency) and dilutes tool selection. The fix is to expose only the read-only tools the job requires, ideally through an allowlist at the client or a purpose-built server, and to run the server under credentials scoped to read access so that even an unexpected call cannot mutate infrastructure. Prompt rules and confirmation prompts help but are not a substitute for removing the capability.",
+      "why_incorrect": {
+        "B": "Confirmation prompts help, but name-based matching misses tools, approvals become routine under fatigue, and the destructive capability remains available.",
+        "D": "A prompt policy is not an enforcement boundary, and an alert fires after an injected or mistaken call has already run.",
+        "E": "Tool search reduces context usage, but every tool remains callable, so the blast radius is unchanged."
+      },
+      "module": "07-tool-use-and-function-calling/06-tool-security.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+        "https://www.anthropic.com/engineering/writing-tools-for-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-002",
+      "objective": "CCAR-P-3.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "Fourth Coffee's store-operations agent has grown to 55 custom tools over a year. Several overlap: `get_store`, `fetch_store_info`, `lookup_location` and `store_details` return similar data. Evaluations show rising rates of wrong tool selection.",
+      "question": "What is the most effective remediation?",
+      "options": {
+        "A": "Rewrite each overlapping tool's description to explain exactly how it differs from the others and when the model should prefer it",
+        "B": "Enable tool search with deferred loading so that only a handful of the 55 tool definitions sit in context on each request",
+        "C": "Add few-shot examples to the system prompt showing which of the four store tools fits each common type of store request",
+        "D": "Consolidate overlapping tools into a smaller set of clearly named, distinctly described tools, then re-run the tool-selection eval"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Overlapping tools with vague boundaries confuse tool selection and waste context on near-duplicate definitions. Consolidating them into fewer, well-named tools with clear descriptions and distinct purposes (for example one `get_store` tool with an optional fields parameter) is the guidance for writing tools for agents. Examples and sharper descriptions treat symptoms when the tools genuinely overlap; tool search helps scale, but it would still surface four confusingly similar tools.",
+      "why_incorrect": {
+        "A": "Descriptions cannot create real distinctions between tools that return the same data; the four definitions and their ambiguity remain.",
+        "B": "Tool search reduces upfront context but would still surface near-duplicate tools with unclear boundaries.",
+        "C": "Examples paper over a design problem and add prompt tokens without removing the ambiguity between near-identical tools."
+      },
+      "module": "07-tool-use-and-function-calling/05-tool-design-best-practices.md",
+      "references": [
+        "https://www.anthropic.com/engineering/writing-tools-for-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-003",
+      "objective": "CCAR-P-3.1",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Contoso Health is configuring Claude Code subagents for its platform team: a code reviewer, a test writer and a release-notes writer. Currently all three inherit every tool from the main session, including Bash and the production database MCP server.",
+      "question": "Which configuration best follows least privilege?",
+      "options": {
+        "A": "Merge the three into one general-purpose subagent with a carefully reviewed tool list, so there is a single configuration to audit and maintain",
+        "B": "Let all three inherit the session's tools, and add a PreToolUse hook that blocks the Bash commands and database calls the team has flagged as risky",
+        "C": "Remove Bash and the production database server from the main session, so that none of the three subagents can inherit either of them by default",
+        "D": "Give each subagent an explicit tool list for its job: read-only tools for the reviewer and release-notes writer, edit and test-run tools for the test writer, and no production database"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Subagents can be given an explicit tool list. A reviewer needs to read code, a test writer needs to read and edit files and run the test command, and a release-notes writer needs read access to the repository history. None needs the production database MCP server. Declaring tools per subagent narrows each one's capability to its job, which limits damage from mistakes or injected instructions. Inheriting everything and filtering afterwards, or merging roles, is the bloat to avoid.",
+      "why_incorrect": {
+        "A": "One merged tool list is the union of all three jobs, so the reviewer and release-notes writer gain edit and execution rights they do not need.",
+        "B": "A denylist hook catches the patterns someone thought of; every subagent still inherits broad capability and the production database stays reachable for anything not flagged.",
+        "C": "This breaks the main workflow, and the test writer needs to run tests; scoping should be per subagent rather than by stripping the parent session."
+      },
+      "module": "09-claude-code/05-commands-skills-subagents.md",
+      "references": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-004",
+      "objective": "CCAR-P-3.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Relecloud's agent connects to six MCP servers whose tool definitions total roughly 60,000 tokens. Any single request uses at most three or four of those tools, all of which the agent legitimately needs across its workload.",
+      "question": "Which change best reduces the context cost without removing legitimately needed capabilities?",
+      "options": {
+        "A": "Mark every tool, including the tool search tool, with `defer_loading: true` so nothing loads until Claude asks for it",
+        "B": "Use the tool search tool and mark most tool definitions with `defer_loading: true`, so the needed ones load per request",
+        "C": "Shorten each tool description to a single line and drop optional parameters, cutting the definitions to around 15,000 tokens",
+        "D": "Split the agent into six agents, one per MCP server, with a router choosing which agent handles each request"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "When an agent genuinely needs a large catalogue of tools but uses only a few per request, the tool search tool lets you send all definitions with `defer_loading: true` on most of them; Claude then discovers and loads only the tools it needs. At least one tool, usually the search tool itself, must stay non-deferred. This addresses context bloat without the security trade-off of removing tools the job requires. Truncating descriptions harms selection quality.",
+      "why_incorrect": {
+        "A": "At least one tool must remain non-deferred; deferring everything is rejected with a 400.",
+        "C": "Thin descriptions and missing parameters degrade tool selection and remove capabilities, which is the main cost of a large catalogue done badly.",
+        "D": "Six agents add coordination overhead, and requests that need tools from more than one server no longer fit a single agent."
+      },
+      "module": "07-tool-use-and-function-calling/05-tool-design-best-practices.md",
+      "references": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-005",
+      "objective": "CCAR-P-3.2",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Woodgrove Bank exposes an internal MCP server for account analytics over HTTP. Claude-based clients obtain OAuth tokens from the corporate identity provider. A review finds the server accepts any valid token from that identity provider and forwards the same token to a downstream ledger API.",
+      "question": "Which TWO findings are genuine authorisation gaps under the MCP authorization specification? (Choose 2.)",
+      "options": {
+        "A": "Tokens are issued by the corporate identity provider rather than by the MCP server acting as its own authorization server",
+        "B": "The server requires HTTPS for every connection, including Claude clients calling it from inside the corporate network",
+        "C": "The clients use PKCE in the authorization code flow instead of relying on a client secret for each Claude client",
+        "D": "The server does not validate that presented tokens were issued for it as the intended audience (resource)",
+        "E": "The server passes the client's token through to the downstream ledger API instead of obtaining its own credentials"
+      },
+      "answer": [
+        "D",
+        "E"
+      ],
+      "explanation": "Under the MCP authorization specification a server may only honour access tokens minted for itself (audience validation), and it must never hand a client's token on to other services. Accepting any token from the identity provider allows tokens minted for other applications to be replayed here, and forwarding the client's token to the ledger API creates a confused-deputy risk and breaks audit separation. HTTPS and PKCE are required by the spec, so their presence is not a gap.",
+      "why_incorrect": {
+        "A": "The specification supports a separate authorization server; delegating to the corporate identity provider is a normal deployment.",
+        "B": "Transport security is expected even on internal networks; it is not an authorisation gap.",
+        "C": "PKCE is required by the specification; using it is correct, not a gap."
+      },
+      "module": "12-ai-security/08-mcp-server-security.md",
+      "references": [
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization",
+        "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-006",
+      "objective": "CCAR-P-3.2",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Northwind Lending's loan-officer assistant calls a `get_application(application_id)` tool. The tool service authenticates with a single service account that can read every application. Officers should only see applications in their own branch.",
+      "question": "Where should the authorisation decision be enforced?",
+      "options": {
+        "A": "In the API gateway in front of the tool, which validates the service account token's scope on each call before forwarding it to the tool service",
+        "B": "In the system prompt, which lists the application IDs from the officer's branch so Claude knows which records it may request",
+        "C": "In the tool service, which should receive the officer's verified identity and check branch entitlement before returning any application",
+        "D": "In an output filter that scans responses for application IDs outside the officer's branch and withholds those answers"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Authorisation must be enforced deterministically by the system that owns the data, using the identity of the end user on whose behalf the agent acts. The tool service should receive the officer's identity (for example via a delegated, user-scoped token or a signed context it can verify) and check branch entitlement before returning data. Relying on the model to decide, or on the system prompt to list allowed IDs, places a security decision in a component that can be manipulated.",
+      "why_incorrect": {
+        "A": "The gateway sees only the service account, which may read every application; without the officer's identity it cannot check branch entitlement.",
+        "B": "The model can be confused or injected; prompt instructions are not access control, and the backend still serves any ID it is given.",
+        "D": "Post-hoc filtering of text is unreliable, and the data has already been exposed to the model."
+      },
+      "module": "12-ai-security/09-agent-identity-and-permissions.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+        "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-007",
+      "objective": "CCAR-P-3.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "security",
+      "scenario": "Fabrikam Retail's engineering team stores a long-lived Anthropic API key in a shared `.env` file committed to a private repository so that every service can call the Claude API.",
+      "question": "Which remediation best closes the authentication gap?",
+      "options": {
+        "A": "Revoke and rotate the key, purge it from repository history, and issue per-service credentials from a secrets manager or workload identity",
+        "B": "Add a pre-commit secret scanner so future commits containing API keys are blocked, leaving the existing key in place for now",
+        "C": "Encrypt the `.env` file with a repository-level tool such as git-crypt, so the key is no longer readable in plain text by anyone cloning the repo",
+        "D": "Rotate the shared key quarterly and restrict repository access to a small platform group, so services stay simple to configure"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Long-lived shared keys in source control are a common credential-exposure path: anyone with repository access, or any leaked clone, can use them, and usage cannot be attributed. Remediation is to revoke and rotate the key, remove it from history, and give each service its own credential from a secrets manager or a short-lived workload identity, scoped to the workspace it needs. Restricting access, encrypting the file or blocking future commits each leave the exposed, shared key in place.",
+      "why_incorrect": {
+        "B": "Scanning prevents new leaks but does nothing about the key already exposed in the repository and its history.",
+        "C": "The plaintext key remains in history, the decryption key must itself be distributed, and every service still shares one unattributable credential.",
+        "D": "Rotation and fewer readers reduce exposure but leave a shared, long-lived, unattributable secret in source control."
+      },
+      "module": "12-ai-security/10-secrets-management.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-008",
+      "objective": "CCAR-P-3.2",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Meridian Clinics' patient-portal assistant uses a `get_lab_results(patient_id)` tool. A penetration test shows that a logged-in patient can ask 'show lab results for patient 10442' and receive another patient's results.",
+      "question": "What is the root cause and correct fix?",
+      "options": {
+        "A": "The model resolves IDs from user text; add an output filter that blocks responses containing a patient ID other than the session's",
+        "B": "The tool trusts a model-supplied identifier; bind the tool to the session's authenticated patient on the server and reject mismatched IDs",
+        "C": "The system prompt is too permissive; add a rule that patients may not request other patients' results, and re-test with the pen-test prompts",
+        "D": "Sequential patient IDs are easy to guess; switch to random UUIDs so that other patients' identifiers cannot be enumerated"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "This is an insecure direct object reference reached through the model: the tool trusts a model-supplied `patient_id`. The fix is to derive the patient identity from the authenticated session on the server side and ignore or reject any identifier the model supplies that does not match, so the model has no way to request another patient's data. Prompt instructions and output filters are bypassable; hiding IDs from users does not stop guessing.",
+      "why_incorrect": {
+        "A": "By the time the filter runs the other patient's data has been fetched and processed, and results without an ID in the text slip through.",
+        "C": "Prompt rules can be bypassed with rephrasing or injection; the backend still serves any ID it is given.",
+        "D": "Harder-to-guess IDs reduce enumeration but do not enforce that a patient can see their own data alone."
+      },
+      "module": "12-ai-security/09-agent-identity-and-permissions.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-009",
+      "objective": "CCAR-P-3.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "cost-performance",
+      "scenario": "Kestrel Payments' real-time fraud-explanation feature must show an analyst a two-sentence rationale within one second p95. A prototype on Claude Opus 5.5 at `high` effort scores 94% on the rationale-quality eval with 4.2-second p95 latency; at `low` effort it scores 92% with 1.1-second p95. Claude Haiku 5.5 at `low` effort scores 92.5% with 0.6-second p95. All scores come from the same 800-item eval, and the quality floor is 90%.",
+      "question": "Which configuration is best justified?",
+      "options": {
+        "A": "Claude Haiku 5.5 at low effort, because it meets both the latency SLA and the quality floor; then improve the prompt to add quality margin",
+        "B": "Claude Opus 5.5 at low effort, because 92% leaves margin above the floor and a 1.1-second p95 is within normal variance of the target",
+        "C": "Claude Opus 5.5 at high effort, because fraud decisions carry financial risk and its 94% score gives the widest margin above the quality floor",
+        "D": "Claude Opus 5.5 at high effort with streaming, so the first words of the rationale reach the analyst well within the one-second target"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "When a hard latency SLA and a quality floor both apply, choose the configuration that satisfies both, and document the trade-off. Claude Haiku 5.5 at low effort meets the 1-second target, and its 92.5% on 800 items has a 95% confidence interval of roughly 90.7–94.3%, so it clears the 90% floor by more than sampling error; Opus at low effort is still over the latency target. The decision should be recorded with the eval evidence and revisited, for example by improving the prompt to add quality margin on the faster model and monitoring production quality. Picking the highest-quality option, or relying on streaming to mask total latency, ignores the SLA.",
+      "why_incorrect": {
+        "B": "It misses the agreed SLA; trade-offs should be decided against stated targets, not proximity, and calling a miss 'variance' undermines the target.",
+        "C": "A 4.2-second p95 breaks the stated one-second requirement; quality margin does not make a configuration that misses the SLA acceptable.",
+        "D": "Analysts need the whole two-sentence rationale, and at high effort the model reasons before visible text appears, so streaming does not bring the full answer near one second."
+      },
+      "module": "15-production-operations/04-latency-optimisation.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/effort",
+        "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-010",
+      "objective": "CCAR-P-3.3",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Alpine Ski House's booking chatbot feels slow: users wait about six seconds before any text appears, although total answer quality is good.",
+      "question": "Which TWO changes most directly improve perceived latency without lowering quality? (Choose 2.)",
+      "options": {
+        "A": "Stream responses to the UI so text appears on screen as soon as it is generated",
+        "B": "Send each request to two regions in parallel and display whichever response begins arriving first",
+        "C": "Switch to the smallest available model, since faster generation shortens the wait before text appears",
+        "D": "Lower `max_tokens` to 200 so responses complete sooner and the full answer appears faster",
+        "E": "Cache the stable system prompt and tool definitions so repeated requests process less uncached input"
+      },
+      "answer": [
+        "A",
+        "E"
+      ],
+      "explanation": "Perceived latency is dominated by time to first token. Streaming the response shows text as soon as it is generated, and prompt caching of the stable prefix (system prompt and tools) reduces input processing time on repeated requests. Switching to a smaller model or cutting `max_tokens` can reduce latency but may reduce quality or truncate answers, which the question rules out.",
+      "why_incorrect": {
+        "B": "Duplicate requests double cost and consume rate limits for a marginal gain in time to first token.",
+        "C": "A smaller model may be faster but has not been shown to keep quality, which the requirement says to preserve.",
+        "D": "A low cap risks truncated answers, which lowers quality, and does not shorten the wait before the first token."
+      },
+      "module": "15-production-operations/04-latency-optimisation.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-011",
+      "objective": "CCAR-P-3.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Trey Research's analysts ask for 'faster answers' from a Claude Opus 5.5 research agent hosted on Amazon Bedrock. A colleague suggests enabling fast mode.",
+      "question": "What should the architect point out, as of 2026-10-24?",
+      "options": {
+        "A": "Fast mode routes requests to a smaller distilled model, so the research agent's eval must be re-run before it is enabled",
+        "B": "Fast mode is aimed at batch and asynchronous workloads, so it would not speed up the analysts' interactive research sessions",
+        "C": "Fast mode is not offered on Amazon Bedrock; evaluate lower effort, streaming, caching or a faster model for sub-tasks, or weigh a platform change explicitly",
+        "D": "Fast mode can be enabled on Bedrock with the beta flag, but it doubles the per-token price, so the budget owner should approve it first"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Fast mode is a research preview that runs the same model at higher output speed for premium pricing, but as of 2026-10-24 it is available on the Claude API only, not on Amazon Bedrock, Google Cloud or Microsoft Foundry. On Bedrock, the levers are lowering effort for routine requests, streaming, caching and choosing a faster model for sub-tasks, each validated on the eval. Moving platforms for speed alone would also need to account for data-residency and procurement constraints.",
+      "why_incorrect": {
+        "A": "Fast mode runs the same model at higher output speed for premium pricing; the issue here is availability on Bedrock.",
+        "B": "Fast mode is not available with the Batch API; it targets interactive speed, but it is not offered on Bedrock.",
+        "D": "The premium pricing is real on the Claude API, but fast mode is not available on Amazon Bedrock at all, so the beta flag would not enable it there."
+      },
+      "module": "15-production-operations/04-latency-optimisation.md",
+      "references": [
+        "https://platform.claude.com/docs/en/about-claude/models/overview"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-012",
+      "objective": "CCAR-P-3.4",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Tailspin Insurance's claims agent occasionally produces wrong settlement recommendations. Each request is logged only as the final answer text and total latency. Engineers cannot reconstruct why a recommendation was made.",
+      "question": "Which observability design best supports diagnosis at scale?",
+      "options": {
+        "A": "Extend log retention to seven years and add the claim ID and model name to each final-answer record, so outcomes can be joined to claims",
+        "B": "Emit a trace per task with spans for each model and tool call, capturing redacted inputs and outputs, stop reason, token usage, latency, and prompt and model version",
+        "C": "Have the agent append a structured decision-rationale section to each recommendation, and store the full answer with its latency record",
+        "D": "Log full request and response payloads for requests that adjusters flag as wrong, so storage is spent on the cases that need diagnosis"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Agentic systems need traces, not just final outputs: a trace ID per task, spans for each model call and tool call with inputs, outputs, `stop_reason`, token usage and latency, plus the prompt and model version used. This lets engineers replay a failure, see which tool returned what, and correlate errors with releases. Sensitive fields should be redacted or tokenised before storage. Model-written rationales, logging only flagged cases or retaining the same thin records longer do not reveal the causal chain.",
+      "why_incorrect": {
+        "A": "Keeping more of the same final-answer data, even with better join keys, does not reveal which tool returned what or why.",
+        "C": "A model-written rationale inflates user-facing output and may not reflect what actually happened; it still omits tool inputs and results.",
+        "D": "Errors are often found later or never flagged, and without traces of normal runs there is nothing to compare a failure against."
+      },
+      "module": "15-production-operations/02-observability.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-013",
+      "objective": "CCAR-P-3.4",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Lucerne Publishing runs Claude Code across 300 developers and wants dashboards showing usage, cost and tool acceptance by team, exported to its existing observability platform.",
+      "question": "Which approach is supported by Claude Code?",
+      "options": {
+        "A": "Allocate cost per team from the monthly invoice using seat counts, and survey developers each quarter on tool acceptance",
+        "B": "Enable Claude Code's OpenTelemetry export through managed settings and send metrics and events to the existing collector",
+        "C": "Have team leads export usage reports from the Claude Console each week and combine them into a shared cost spreadsheet",
+        "D": "Wrap the `claude` binary in a shell script that records each invocation, duration and working directory to the log pipeline"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Claude Code can export metrics and events through OpenTelemetry when telemetry is enabled (for example `CLAUDE_CODE_ENABLE_TELEMETRY=1` with an OTLP exporter configured). Administrators can deliver these variables, including the exporter selectors, through managed settings so they apply consistently to every developer, then route data to their existing collector. Manual exports, wrappers and invoice allocation do not scale and miss the per-team tool and cost detail.",
+      "why_incorrect": {
+        "A": "Seat-based allocation is an estimate rather than measured usage, and surveys are no substitute for recorded tool acceptance.",
+        "C": "Manual weekly exports are delayed and labour-intensive at 300 users, and they do not feed the existing observability platform, which is the stated requirement.",
+        "D": "A wrapper sees invocations and durations, not tokens, cost or tool decisions inside the session."
+      },
+      "module": "09-claude-code/08-team-rollout.md",
+      "references": [
+        "https://code.claude.com/docs/en/monitoring-usage"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-014",
+      "objective": "CCAR-P-3.4",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Contoso Health wants full prompt and response logging for its clinical assistant to support incident investigation. Prompts contain protected health information (PHI).",
+      "question": "Which TWO practices best balance observability with privacy obligations? (Choose 2.)",
+      "options": {
+        "A": "Log metadata such as token counts, latency, stop reason and model version, but not prompt or response text, so no PHI is stored",
+        "B": "Store any logs that contain PHI in an access-controlled, encrypted, audited store with a defined retention period",
+        "C": "Send full transcripts to the product analytics platform under a data-processing agreement so product teams can study failures",
+        "D": "Log everything unredacted to a hot store with 24-hour retention, so investigators can review fresh incidents before data is purged",
+        "E": "Redact or tokenise PHI in traces at capture time, keeping a controlled re-identification path for authorised investigators"
+      },
+      "answer": [
+        "B",
+        "E"
+      ],
+      "explanation": "Observability data is itself sensitive data. PHI should be redacted or tokenised at capture time where possible, with re-identification limited to an authorised process. Logs containing PHI must sit in a store with access controls, encryption, audit trails and a retention schedule aligned to policy. Logging metadata alone leaves content incidents uninvestigable, very short retention defeats the purpose, and sending raw transcripts to a general-purpose analytics tool widens exposure.",
+      "why_incorrect": {
+        "A": "Metadata helps with performance but cannot explain what the assistant said or why, so content-related incidents cannot be investigated.",
+        "C": "A contract does not limit who can see the data; this widens access to PHI far beyond what investigation needs.",
+        "D": "Incidents are often reported days later, so 24 hours defeats investigation, and unredacted PHI is still exposed while stored."
+      },
+      "module": "12-ai-security/11-logging-and-auditability.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+        "https://www.nist.gov/privacy-framework"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-015",
+      "objective": "CCAR-P-3.5",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Adatum Pharma indexes standard operating procedures (SOPs). Each SOP has numbered sections; a step often says 'as described in 4.2'. Fixed 300-token chunks frequently cut steps in half, and answers miss the referenced section.",
+      "question": "Which chunking strategy best fits this content?",
+      "options": {
+        "A": "Keep 300-token chunks but add a cross-encoder reranker over the top 20 results, so the most relevant fragments of each procedure step rise to the top",
+        "B": "Index each SOP as a single chunk and rely on the long context window, so that steps and cross-references stay intact",
+        "C": "Reduce chunk size to 100 tokens with a 50-token overlap, so each chunk is more precise and split steps appear in two chunks",
+        "D": "Chunk by section boundaries, attach SOP ID, section number and title as metadata, and allow referenced sections to be fetched by identifier"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Chunking should follow the document's natural structure. Splitting at section boundaries keeps steps intact, and attaching metadata such as the SOP ID, section number and title allows the retriever (or a follow-up tool call) to fetch referenced sections like '4.2'. Smaller fixed chunks increase fragmentation, one chunk per document defeats retrieval precision, and reranking cannot repair chunks that were split badly.",
+      "why_incorrect": {
+        "A": "Reranking orders fragments better but cannot repair steps that were cut in half or fetch the referenced section.",
+        "B": "Whole-document chunks reduce retrieval precision and push large amounts of irrelevant text into context.",
+        "C": "Smaller fixed chunks split steps even more often, and overlap does not let the retriever follow a reference such as '4.2'."
+      },
+      "module": "11-rag-and-knowledge-systems/02-chunking-strategies.md",
+      "references": [
+        "https://www.anthropic.com/engineering/contextual-retrieval"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-016",
+      "objective": "CCAR-P-3.5",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Woodgrove Bank's policy assistant retrieves chunks such as 'The limit increases to 25% after the review period.' Users complain answers are vague because chunks do not say which product or policy they belong to.",
+      "question": "Which TWO indexing improvements best address the problem? (Choose 2.)",
+      "options": {
+        "A": "Switch to a larger, newer embedding model so the vectors capture which product each chunk discusses",
+        "B": "Increase chunk overlap to 50% so neighbouring sentences that name the product travel with each chunk",
+        "C": "Combine embedding search with a lexical index such as BM25 so exact product names and codes match",
+        "D": "Prepend each chunk with a short generated context naming its source document and section before indexing",
+        "E": "Raise top-k from 5 to 50 and let the model work out which retrieved chunks belong to the relevant product"
+      },
+      "answer": [
+        "C",
+        "D"
+      ],
+      "explanation": "Chunks lose meaning when separated from their document. Contextual retrieval prepends a short, document-aware description to each chunk before embedding and keyword indexing, which helps both retrievers find the right chunk. Hybrid retrieval combining embeddings with a lexical index (such as BM25) catches exact terms like product codes that embeddings may blur. More overlap, a larger top-k or a better embedding model cannot supply context the chunk never had.",
+      "why_incorrect": {
+        "A": "A better embedding cannot encode information the chunk text does not contain; the product context is missing, not misread.",
+        "B": "The product name may be pages away from the chunk, so overlap rarely carries it, and doubling overlap inflates the index.",
+        "E": "Retrieving many more chunks adds noise and cost without making any individual chunk interpretable."
+      },
+      "module": "11-rag-and-knowledge-systems/03-embeddings-and-indexing.md",
+      "references": [
+        "https://www.anthropic.com/engineering/contextual-retrieval"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-017",
+      "objective": "CCAR-P-3.5",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Civic Benefits Agency is building a RAG assistant for caseworkers over a shared vector index containing documents from several departments, some restricted to specific roles.",
+      "question": "Which indexing design best prevents unauthorised disclosure through retrieval?",
+      "options": {
+        "A": "Run a classifier over each generated answer and redact any sentence that closely matches a restricted document before display",
+        "B": "Create a separate encrypted index per department and give the assistant a decryption key for each department index it queries on a caseworker's behalf",
+        "C": "Add the caseworker's role to the system prompt and instruct the model to disregard any retrieved passages marked for other roles",
+        "D": "Store access-control metadata with each chunk and filter retrieval by the caseworker's verified entitlements before any text reaches the prompt"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "In a shared index, access control must be applied at retrieval time, not left to the model. Storing access metadata (department, classification, permitted roles) with each chunk and filtering queries by the caller's verified entitlements ensures restricted text never reaches the prompt. OWASP lists this under vector and embedding weaknesses. Prompt instructions and post-generation redaction are too late: the model has already seen the data.",
+      "why_incorrect": {
+        "A": "Output filtering is incomplete, misses paraphrases and runs after the model has processed restricted data.",
+        "B": "The assistant holds keys to every index, so retrieval is still not filtered by the requesting caseworker's entitlements; encryption protects storage, not access.",
+        "C": "The restricted text is already in context; prompt instructions are not a reliable control."
+      },
+      "module": "11-rag-and-knowledge-systems/03-embeddings-and-indexing.md",
+      "references": [
+        "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-018",
+      "objective": "CCAR-P-3.6",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Fabrikam Retail wants an assistant to answer questions like 'what were total returns for SKU 88-1043 in Q3 by region?' The data lives in a relational warehouse.",
+      "question": "Which retrieval strategy best matches this data shape and query pattern?",
+      "options": {
+        "A": "Provide a read-only, parameterised query tool over a governed warehouse view so Claude can compute the exact aggregation",
+        "B": "Embed each warehouse row as a short text sentence and use vector search to pull the rows most relevant to each question",
+        "C": "Generate nightly narrative summaries of returns by SKU and region, index them, and answer questions with RAG over the summaries",
+        "D": "Load the quarter's returns table into the prompt as CSV on each request and ask Claude to compute the aggregation directly"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Aggregations over structured data are answered precisely by querying the database, not by semantic search over text. Giving Claude a tool that runs parameterised, read-only queries against a governed view (or a text-to-SQL step with validation) lets it compute exact totals. Embedding rows as text loses numeric precision and cannot aggregate reliably.",
+      "why_incorrect": {
+        "B": "Similarity search cannot reliably aggregate thousands of rows or guarantee exact totals.",
+        "C": "Pre-written summaries cannot anticipate every slice users ask for, go stale between runs and lose the precision of the structured source.",
+        "D": "Large tables waste context and invite arithmetic errors when a query could compute the answer exactly."
+      },
+      "module": "11-rag-and-knowledge-systems/04-retrieval-strategies.md",
+      "references": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-019",
+      "objective": "CCAR-P-3.6",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Adventure Works Insurance indexes 12 years of underwriting guidelines for 30 US states in one vector store, and each chunk carries metadata for state, product line and effective-date range. Questions such as 'What was the flood-cover deductible rule in Oregon in March 2023?' often retrieve well-written guidance from the wrong state or a superseded year, because near-identical text exists for every state and version.",
+      "question": "Which retrieval strategy best fits this data shape and query pattern?",
+      "options": {
+        "A": "Parse state, product and date from each query into metadata filters, then run semantic search over the matching chunks",
+        "B": "Append the state name and year to each query string so that embedding search favours chunks mentioning them in the text",
+        "C": "Retrieve the top 50 chunks by similarity and instruct Claude to use the passages whose headers match the state and date",
+        "D": "Build a separate vector index per state, each holding every year of guidelines, and route each query by the state it names"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "The corpus holds many near-identical passages that differ mainly in structured attributes: jurisdiction, product and effective dates. Semantic similarity cannot reliably separate them, but those attributes are already stored as metadata. Filtering on them first, with filter values extracted from the question (Claude can do this extraction), narrows candidates to the right state and version, and semantic search then ranks within that set.",
+      "why_incorrect": {
+        "B": "Extra query terms nudge similarity but do not exclude other states or superseded versions whose text is nearly identical.",
+        "C": "Over-retrieving fills context with wrong-version passages and relies on the model to filter, which is the failure being seen; the right version may also fall outside the top 50.",
+        "D": "Per-state indexes fix jurisdiction but not superseded years, multiply the indexes to maintain, and break on multi-state questions; metadata filters handle every attribute in one index."
+      },
+      "module": "11-rag-and-knowledge-systems/04-retrieval-strategies.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-020",
+      "objective": "CCAR-P-3.6",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "cost-performance",
+      "scenario": "Coho Winery's compliance team has a single 180-page regulatory handbook that changes once a year. They ask detailed questions about it several times a day. An engineer proposes building a vector-search pipeline.",
+      "question": "Which approach is most appropriate?",
+      "options": {
+        "A": "Have Claude produce a 10-page digest of the handbook each year and include that digest in every compliance request",
+        "B": "Place the full handbook in context as a cached prefix and ask questions against it, revisiting RAG if the corpus grows",
+        "C": "Build a vector-search pipeline with section-level chunks, since retrieval keeps each request smaller and cheaper than long context",
+        "D": "Fine-tune a model on the handbook each year when it changes, so questions can be answered without sending the text at all"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Retrieval is not required for every corpus. When the corpus is a single document that fits comfortably in the context window and changes rarely, placing it in context with prompt caching is often simpler and more accurate than chunked retrieval, because the model sees the whole document and its cross-references. Caching keeps repeated requests economical. A RAG pipeline becomes worthwhile as the corpus grows beyond what fits or changes frequently.",
+      "why_incorrect": {
+        "A": "A digest drops the detail that detailed compliance questions depend on.",
+        "C": "With caching, a stable single document is economical in context, while retrieval adds missed-chunk errors and a pipeline to maintain.",
+        "D": "Fine-tuning is not the mechanism for document grounding; it loses citation ability and exact wording."
+      },
+      "module": "11-rag-and-knowledge-systems/07-rag-vs-long-context.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-021",
+      "objective": "CCAR-P-3.7",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Northwind Lending has an internal credit-bureau API that will be used by its own customer-service application (one backend service), by analysts in Claude Desktop, and by developers in Claude Code.",
+      "question": "Which integration decisions are most appropriate? (Choose 2.)",
+      "options": {
+        "A": "Wrap the bureau API in an MCP server so Claude Desktop and Claude Code both use it through one integration",
+        "B": "Build an agent-to-agent endpoint so each client negotiates bureau lookups with a dedicated 'bureau agent'",
+        "C": "Have the customer-service backend call the bureau API through a custom tool definition in its own Claude API requests",
+        "D": "Build a separate bespoke plugin for each client, so each integration can be tuned to that client's interface",
+        "E": "Expose the bureau API as a CLI, so Claude Code calls it through its shell and analysts run the same commands in a terminal"
+      },
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "MCP standardises how AI applications discover and call tools, so one MCP server can serve many MCP clients such as Claude Desktop and Claude Code without per-client integration work. For a single backend service that the team owns end to end, calling the API directly through a custom tool definition is simpler and avoids an extra hop. Agent-to-agent protocols address coordination between independent agents, which is not the need here.",
+      "why_incorrect": {
+        "B": "Agent-to-agent coordination adds complexity when the need is simply to expose a tool.",
+        "D": "Bespoke integrations multiply maintenance and are exactly what MCP standardises.",
+        "E": "A CLI suits Claude Code, but it does not integrate with analysts working in Claude Desktop."
+      },
+      "module": "08-model-context-protocol/06-mcp-vs-alternatives.md",
+      "references": [
+        "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "https://modelcontextprotocol.io/docs/learn/architecture"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-022",
+      "objective": "CCAR-P-3.7",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Wingtip Toys' Claude Code users need to interact with GitHub. The `gh` CLI is installed and authenticated on every developer machine. Someone proposes also installing a GitHub MCP server that exposes 90 tools.",
+      "question": "What is the strongest argument for preferring the existing CLI in this environment?",
+      "options": {
+        "A": "MCP servers run with standing credentials outside Claude Code's permission system, so their calls cannot be approved per tool",
+        "B": "The CLI is already authenticated and well known to the model, and adds no tool definitions to context, whereas 90 MCP tools cost context on every request",
+        "C": "MCP tool calls add a network hop and a server process, so each GitHub operation would be noticeably slower than the CLI equivalent",
+        "D": "Shell access lets the model chain `gh` freely with other commands, whereas MCP limits it to the operations the server defines"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "When an agent already has a capable shell and a well-known CLI, the CLI can be the leaner integration: the model is familiar with it, no tool definitions occupy context, and authentication is already handled. MCP shines when clients lack shell access, when you need structured, discoverable tools across many clients, or when you need centrally managed auth. The choice is context-dependent; speed and flexibility are weaker arguments than context cost.",
+      "why_incorrect": {
+        "A": "Claude Code applies its permission rules to MCP tools too, so MCP calls can be allowed, denied or prompted per tool.",
+        "C": "Per-call overhead is usually minor next to the GitHub API round-trip; speed is not the deciding factor.",
+        "D": "Unrestricted chaining cuts both ways: from a least-privilege view it is a reason for caution, not the strongest case for the CLI."
+      },
+      "module": "08-model-context-protocol/06-mcp-vs-alternatives.md",
+      "references": [
+        "https://code.claude.com/docs/en/mcp",
+        "https://www.anthropic.com/engineering/code-execution-with-mcp"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-023",
+      "objective": "CCAR-P-3.7",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Proseware and a logistics partner each run their own autonomous agents. Proseware's procurement agent must negotiate delivery windows with the partner's scheduling agent, which is owned, hosted and secured by the partner.",
+      "question": "Which integration mechanism best fits this requirement?",
+      "options": {
+        "A": "Run both agents in one multi-agent deployment hosted by Proseware, with the partner's agent registered as a subagent",
+        "B": "An agent-to-agent integration in which each organisation's agent exchanges task requests and results over an authenticated channel, keeping internal tools private",
+        "C": "Have the partner expose its scheduling database as MCP tools that Proseware's agent calls directly, using partner-issued OAuth tokens",
+        "D": "Have the partner publish a REST scheduling API and give Proseware's agent a scoped service credential to book delivery windows"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "When two independently owned agents need to collaborate on a task, each keeping its own tools, data and policies, an agent-to-agent integration is appropriate: they exchange task requests and results over an authenticated channel without exposing internal tools. Exposing the partner's internal database or a direct booking API to Proseware's agent bypasses the partner agent's own controls and logic, and merging deployments ignores the ownership boundary.",
+      "why_incorrect": {
+        "A": "The agents are owned and secured by different organisations; hosting the partner's agent inside Proseware's deployment is not realistic or desirable.",
+        "C": "Even with proper tokens, this bypasses the partner agent's policies and exposes internal systems across an organisational boundary.",
+        "D": "A booking API bypasses the partner's scheduling agent and its negotiation logic; the requirement is to negotiate with that agent, not around it."
+      },
+      "module": "08-model-context-protocol/06-mcp-vs-alternatives.md",
+      "references": [
+        "https://modelcontextprotocol.io/docs/learn/architecture"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-024",
+      "objective": "CCAR-P-3.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Lamna Healthcare's contract-intake pipeline runs six checks on each supplier contract: liability caps, data protection, termination, pricing, insurance and jurisdiction. They run as a sequential chain of six Claude calls averaging 8 seconds each, although no check uses another's output. Each check meets its accuracy target on the team's eval, but the business now needs results within 15 seconds.",
+      "question": "Which change best meets the latency target while protecting accuracy?",
+      "options": {
+        "A": "Run the six checks as parallel calls, keeping their current focused prompts, then confirm accuracy on the existing eval",
+        "B": "Merge the six checks into a single call that returns every finding at once, and lower effort so it completes in time",
+        "C": "Move the six checks to the smallest current model so that each call in the sequential chain finishes in roughly two seconds",
+        "D": "Stream each check's output to the reviewer's screen so that results start appearing within the first few seconds"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Independent subtasks suit parallelisation (sectioning): wall-clock time falls from the sum of six calls to roughly the slowest one, about 8 seconds, while each check keeps the focused prompt that already meets its accuracy target. Re-running the eval confirms nothing regressed. Merging checks or downgrading the model trades away accuracy without evidence, and streaming changes perceived rather than actual completion time.",
+      "why_incorrect": {
+        "B": "One call juggling six analyses at reduced effort puts at risk the per-check accuracy that the focused prompts achieve, with no evidence it would still pass the eval.",
+        "C": "Six two-second calls would meet the target, but the smallest model has not been shown to hold accuracy on these legal checks.",
+        "D": "The pipeline needs all six results; streaming improves perceived latency, but the full set would still take about 48 seconds."
+      },
+      "module": "15-production-operations/04-latency-optimisation.md",
+      "references": [
+        "https://www.anthropic.com/engineering/building-effective-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-025",
+      "objective": "CCAR-P-3.8",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "concept",
+      "scenario": "An architect at Fourth Coffee is choosing between monolithic context (everything loaded up front) and progressive discovery for a small FAQ assistant with a 3,000-token knowledge base used in every conversation.",
+      "question": "Which statement best reflects the trade-off?",
+      "options": {
+        "A": "Progressive discovery is preferable, because loading content on demand keeps each request at the minimum token count and scales if the FAQ grows",
+        "B": "Monolithic context suits a prototype, but production systems should move to retrieval so content can be updated without redeploying the prompt",
+        "C": "Monolithic context is reasonable here: the knowledge base is small and relevant to nearly every conversation, so discovery would add round-trips and failure points for little saving",
+        "D": "The choice matters mainly for models with small context windows; with a 1M-token window either approach performs about the same"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Progressive discovery pays off when the full body of instructions or knowledge is large relative to what any one request needs. For a small knowledge base that is relevant to nearly every conversation, loading it up front is simpler, has no discovery step to fail, and can be cached. The added round-trips and complexity of on-demand loading would not be repaid, and the decision can be revisited if the knowledge base grows.",
+      "why_incorrect": {
+        "A": "Discovery adds tool calls, latency and a chance of missing content; for 3,000 tokens used in nearly every conversation the saving does not repay that, and growth can be handled when it happens.",
+        "B": "Small, always-relevant context is a common and sound production design; content updates can be versioned without introducing retrieval.",
+        "D": "Context quality, cost and failure modes matter at any window size."
+      },
+      "module": "04-context-engineering/06-progressive-disclosure-and-skills.md",
+      "references": [
+        "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-026",
+      "objective": "CCAR-P-3.8",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "cost-performance",
+      "scenario": "Relecloud's data agent connects to an MCP server that exposes thousands of operations. Intermediate results (for example 10,000-row query outputs) flow back through the model's context even though the agent only needs a filtered summary.",
+      "question": "Which approach reduces both tool-definition and intermediate-result overhead?",
+      "options": {
+        "A": "Let the agent discover tool interfaces on demand and call them from code in a sandboxed execution environment, returning filtered results to context",
+        "B": "Use context editing to clear large tool results from the history after each step, so they do not accumulate across turns",
+        "C": "Load all tool definitions up front with prompt caching, and instruct the agent to summarise each large result in a few lines before taking its next step",
+        "D": "Add a `limit` parameter to every query tool so results return 50 rows at a time, and let the agent page through as needed"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Having the agent write code that calls tools inside a code-execution environment lets it discover only the tool interfaces it needs and filter or aggregate large intermediate results before anything returns to the model's context. This combines progressive discovery of tools with keeping bulky data out of the context window. Caching, clearing or paging reduce some cost but still route the data through the model.",
+      "why_incorrect": {
+        "B": "Clearing helps later turns, but each 10,000-row result still enters context once, and the tool-definition overhead is untouched.",
+        "C": "Caching lowers the price of definitions but they still occupy context, and every large result still passes through context before it is summarised.",
+        "D": "Paging moves the same rows through context in smaller pieces over many calls, and does nothing for tool-definition overhead."
+      },
+      "module": "04-context-engineering/06-progressive-disclosure-and-skills.md",
+      "references": [
+        "https://www.anthropic.com/engineering/code-execution-with-mcp"
+      ]
+    },
+    {
+      "id": "CCAR-P-D3-027",
+      "objective": "CCAR-P-3.7",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Proseware's data-platform group must route all model traffic through Google Cloud Vertex AI under an existing cloud agreement. It wants an agent that reads and edits files and runs shell commands in a sandbox to triage failed data-pipeline jobs. An engineer proposes Claude Managed Agents so that Anthropic runs the loop and hosts the sandbox.",
+      "question": "What should the architect recommend, as of 2026-10-24?",
+      "options": {
+        "A": "Run the Claude Agent SDK in the team's own sandboxed containers, authenticated to Claude through Vertex AI",
+        "B": "Use Managed Agents with a self-hosted sandbox, so tool execution stays in Google Cloud while Anthropic runs the loop",
+        "C": "Use Managed Agents on the Claude API for the agent loop, and route the file and shell tool traffic through Vertex AI",
+        "D": "Call the Messages API on Vertex AI and use the server-side code execution tool as the sandbox for shell commands"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "As of 2026-10-24, Managed Agents is offered on the Claude API and Claude Platform on AWS but not on Google Cloud Vertex AI, and that includes its self-hosted sandbox option. Under a Vertex-only constraint the team needs a self-hosted harness. The Claude Agent SDK provides Claude Code's agent loop and built-in file and shell tools and supports Vertex AI authentication, so it can run in the team's own sandboxed containers. The Tool Runner with custom tools would be a lighter alternative.",
+      "why_incorrect": {
+        "B": "Self-hosted sandboxes are a Managed Agents feature, and Managed Agents is not offered on Vertex AI; the loop's model calls would still bypass the agreed platform.",
+        "C": "The model calls are made by the Managed Agents loop on Anthropic's platform, so traffic would not flow through Vertex AI as required.",
+        "D": "The server-side code execution tool is not available on Vertex AI, and it would not give access to the team's own pipeline environment."
+      },
+      "module": "10-agentic-ai/06-managed-agents-and-agent-sdk.md",
+      "references": [
+        "https://platform.claude.com/docs/en/managed-agents/overview",
+        "https://code.claude.com/docs/en/agent-sdk/quickstart"
+      ]
+    }
+  ]
+}

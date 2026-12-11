@@ -1,0 +1,285 @@
+{
+  "algorithm": "conservative-v2",
+  "rawCount": 1399,
+  "retainedCount": 1389,
+  "duplicates": [
+    {
+      "kept": "amey-architect-foundations-practice-24",
+      "removed": "amey-architect-foundations-mock2-10",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-foundations-practice-32",
+      "removed": "amey-architect-foundations-mock2-14",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-8",
+      "removed": "amey-architect-professional-mock1-6",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-12",
+      "removed": "amey-architect-professional-mock2-2",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-17",
+      "removed": "amey-architect-professional-mock2-4",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-18",
+      "removed": "amey-architect-professional-mock2-5",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-21",
+      "removed": "amey-architect-professional-mock2-8",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-27",
+      "removed": "amey-architect-professional-mock2-11",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-28",
+      "removed": "amey-architect-professional-mock2-12",
+      "reason": "reviewed-near-duplicate"
+    },
+    {
+      "kept": "amey-architect-professional-practice-33",
+      "removed": "amey-architect-professional-mock2-15",
+      "reason": "reviewed-near-duplicate"
+    }
+  ],
+  "conflicts": [],
+  "candidates": [
+    {
+      "left": "amey-architect-foundations-practice-24",
+      "right": "amey-architect-foundations-mock2-10",
+      "stemSimilarity": 0.548,
+      "optionSimilarity": 0.598,
+      "hashes": {
+        "amey-architect-foundations-practice-24": "17ba2223ac1d468a4cba5685e5fbfa1751cb73c510c46ee31b8bd2209f4b551f",
+        "amey-architect-foundations-mock2-10": "c60dc8b1e1a3cd5a3e75e7e2e0f44a13c9c1d9c58c86ccb3ef57dbc263dba630"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng lỗi trích xuất định dạng hiếm, cùng giải pháp ví dụ và trường thiếu; các lựa chọn chỉ đổi lời và thứ tự."
+    },
+    {
+      "left": "amey-architect-foundations-practice-29",
+      "right": "amey-architect-foundations-mock2-12",
+      "stemSimilarity": 0.483,
+      "optionSimilarity": 0.457,
+      "hashes": {
+        "amey-architect-foundations-practice-29": "c03c7d6e1d9603dffa1438ff962d312d931d7e35fb1d0487f784edf823e203b1",
+        "amey-architect-foundations-mock2-12": "a542ca05cfb7c91b6df86cd598340bbc04fcfe5ee305f915a4b940d07dafc308"
+      },
+      "decision": "distinct",
+      "reason": "Câu đóng tài khoản yêu cầu authorization và confirmation; câu xóa dữ liệu thêm ràng buộc tenant scope. Giữ hai tình huống riêng vì các lựa chọn đúng không đồng nhất."
+    },
+    {
+      "left": "amey-architect-foundations-practice-32",
+      "right": "amey-architect-foundations-mock2-14",
+      "stemSimilarity": 0.68,
+      "optionSimilarity": 0.609,
+      "hashes": {
+        "amey-architect-foundations-practice-32": "2d38da5d6f5fb4969a921503cbf9cca53a63709468397afa72bd95d2271a370b",
+        "amey-architect-foundations-mock2-14": "6f57c0d4450e23bf419581abff8fbcf5521a951e9e18db53eb837109e56349b1"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng câu chẩn đoán suy giảm do ngữ cảnh tích lũy; bốn lựa chọn tương đương."
+    },
+    {
+      "left": "amey-architect-professional-practice-8",
+      "right": "amey-architect-professional-mock1-6",
+      "stemSimilarity": 0.612,
+      "optionSimilarity": 0.458,
+      "hashes": {
+        "amey-architect-professional-practice-8": "3b2efeb32c0d3e6f72ee4985cbe3f4d3e1a630813e0719dccdb5590140234dcd",
+        "amey-architect-professional-mock1-6": "effdce40b640d18e5278c04e51858cc74f93f4c27ccaea2b39fa36995ad43ed8"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng yêu cầu giữ PHI ngoài provider và giữ truy vấn tự do; cùng thiết kế khử định danh và tái liên kết cục bộ."
+    },
+    {
+      "left": "amey-architect-professional-practice-12",
+      "right": "amey-architect-professional-mock2-2",
+      "stemSimilarity": 0.65,
+      "optionSimilarity": 0.706,
+      "hashes": {
+        "amey-architect-professional-practice-12": "7d3581c325bd3a8a1c329e3bb0c4b5298a12a493e67023ec90e95752dbd1585e",
+        "amey-architect-professional-mock2-2": "eaf3e26bf59d50345d0c7e1bad53cb34121db4ed68dd93a73b20f093d281a6d4"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng chọn Vertex AI để tận dụng identity và audit Google Cloud; lựa chọn đảo thứ tự."
+    },
+    {
+      "left": "amey-architect-professional-practice-17",
+      "right": "amey-architect-professional-mock2-4",
+      "stemSimilarity": 0.486,
+      "optionSimilarity": 0.552,
+      "hashes": {
+        "amey-architect-professional-practice-17": "5b3ff2f3999f94679eeb1dc2e7de0b8afaf9282b07ff1884fede19f829accda0",
+        "amey-architect-professional-mock2-4": "d148147cbdb22b044790de8f62b4130dafe1c49b21c921762cb7d5676a0b428a"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng quyết định độ phức tạp theo yêu cầu thực tế; các lựa chọn tương đương."
+    },
+    {
+      "left": "amey-architect-professional-practice-18",
+      "right": "amey-architect-professional-mock2-5",
+      "stemSimilarity": 0.637,
+      "optionSimilarity": 0.626,
+      "hashes": {
+        "amey-architect-professional-practice-18": "5656c1b1945d94029b307f77c6d2ef014831829293e22975d60fc0cdff1d6eb0",
+        "amey-architect-professional-mock2-5": "09f39715d03c322a1a818969ffa04feefff9d01693f4214ca98c61f2a06e1428"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng đánh giá kiểm soát tuân thủ bắt buộc: thực thi bên ngoài model; biến thể distractor C vẫn không đáp ứng ràng buộc."
+    },
+    {
+      "left": "amey-architect-professional-practice-21",
+      "right": "amey-architect-professional-mock2-8",
+      "stemSimilarity": 0.607,
+      "optionSimilarity": 0.616,
+      "hashes": {
+        "amey-architect-professional-practice-21": "d6fe421a78b0461593e7217e1651cb75c05105a894e4263ae0d1fca220b5d211",
+        "amey-architect-professional-mock2-8": "0231367ae00bb4fae88509bdd1073fef31a73c10de6e5923a4c6fff26d162d4a"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng evaluation set thiên lệch vào ca đã làm tốt; cùng hệ quả đánh giá quá cao."
+    },
+    {
+      "left": "amey-architect-professional-practice-27",
+      "right": "amey-architect-professional-mock2-11",
+      "stemSimilarity": 0.567,
+      "optionSimilarity": 0.539,
+      "hashes": {
+        "amey-architect-professional-practice-27": "21bcc09e8ea8ad6f2e1ab3e19dbdbd91120c893208236e707a58240c11bd4399",
+        "amey-architect-professional-mock2-11": "bc3663120effca8e87b40f4f5e0dcded20f958747253177ca1a0b10af3ddd9a7"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng yêu cầu một chỉ số cho sponsor và câu trả lời gắn chỉ số với quyết định cùng giới hạn."
+    },
+    {
+      "left": "amey-architect-professional-practice-28",
+      "right": "amey-architect-professional-mock2-12",
+      "stemSimilarity": 0.582,
+      "optionSimilarity": 0.501,
+      "hashes": {
+        "amey-architect-professional-practice-28": "90ad2d2c6493dd7ddd0b8316223a79e2968cb2f3b10f074a99cc9db49c018689",
+        "amey-architect-professional-mock2-12": "12e24950d6521de621878427e7b13054f126bc44272d1e9d5f90a6dbaf6183a6"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng pilot từ 10 lên 2000 người, cùng kiểm tra giả định khi mở rộng; lựa chọn đảo thứ tự."
+    },
+    {
+      "left": "amey-architect-professional-practice-33",
+      "right": "amey-architect-professional-mock2-15",
+      "stemSimilarity": 0.713,
+      "optionSimilarity": 0.626,
+      "hashes": {
+        "amey-architect-professional-practice-33": "44cfbb6c2323d21c0aa1a80d5990d82a5adf1f55dfbf39bad2d7c861df30023a",
+        "amey-architect-professional-mock2-15": "962469ef7435d6b541b85027c6333ba052faf066067b7b8aff04ecabe0039a69"
+      },
+      "decision": "duplicate",
+      "reason": "Cùng chuẩn hóa Claude Code ở nhiều repo bằng project memory và skills được review."
+    }
+  ],
+  "quarantined": [],
+  "aliases": {
+    "amey-architect-foundations-mock2-10": {
+      "id": "amey-architect-foundations-practice-24",
+      "optionMap": {
+        "A": "A",
+        "B": "C",
+        "C": "B",
+        "D": "D"
+      }
+    },
+    "amey-architect-foundations-mock2-14": {
+      "id": "amey-architect-foundations-practice-32",
+      "optionMap": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "D"
+      }
+    },
+    "amey-architect-professional-mock1-6": {
+      "id": "amey-architect-professional-practice-8",
+      "optionMap": {
+        "A": "A",
+        "B": "B",
+        "C": "D",
+        "D": "C"
+      }
+    },
+    "amey-architect-professional-mock2-2": {
+      "id": "amey-architect-professional-practice-12",
+      "optionMap": {
+        "A": "C",
+        "B": "B",
+        "C": "A",
+        "D": "D"
+      }
+    },
+    "amey-architect-professional-mock2-4": {
+      "id": "amey-architect-professional-practice-17",
+      "optionMap": {
+        "A": "A",
+        "B": "D",
+        "C": "B",
+        "D": "C"
+      }
+    },
+    "amey-architect-professional-mock2-5": {
+      "id": "amey-architect-professional-practice-18",
+      "optionMap": {
+        "A": "B",
+        "B": "A",
+        "C": "C",
+        "D": "D"
+      }
+    },
+    "amey-architect-professional-mock2-8": {
+      "id": "amey-architect-professional-practice-21",
+      "optionMap": {
+        "A": "A",
+        "B": "B",
+        "C": "D",
+        "D": "C"
+      }
+    },
+    "amey-architect-professional-mock2-11": {
+      "id": "amey-architect-professional-practice-27",
+      "optionMap": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "D"
+      }
+    },
+    "amey-architect-professional-mock2-12": {
+      "id": "amey-architect-professional-practice-28",
+      "optionMap": {
+        "A": "C",
+        "B": "A",
+        "C": "B",
+        "D": "D"
+      }
+    },
+    "amey-architect-professional-mock2-15": {
+      "id": "amey-architect-professional-practice-33",
+      "optionMap": {
+        "A": "A",
+        "B": "B",
+        "C": "D",
+        "D": "C"
+      }
+    }
+  }
+}

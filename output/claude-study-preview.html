@@ -1,0 +1,176 @@
+<div id="claude-study-preview" class="viz-dotted-background">
+  <style>
+    #claude-study-preview { padding: 18px 0; }
+    #claude-study-preview .study-app {
+      --study-bg: light-dark(#ffffff, #202329);
+      --study-text: light-dark(#202a36, #edf1f5);
+      --study-muted: light-dark(#596674, #b5bfca);
+      --study-border: light-dark(#dce2e8, #46505c);
+      --study-soft: light-dark(#eef6f3, #263d36);
+      --study-accent: light-dark(#176348, #9ae2bd);
+      --study-button: light-dark(#176348, #9ae2bd);
+      --study-on-button: light-dark(#ffffff, #132b22);
+      --study-font: 16px;
+      font: 400 var(--study-font)/1.65 system-ui, sans-serif;
+      background: var(--study-bg); color: var(--study-text);
+      border: 1px solid var(--study-border); border-radius: 16px;
+      overflow-wrap: anywhere;
+    }
+    #claude-study-preview * { box-sizing: border-box; }
+    #claude-study-preview [hidden] { display: none !important; }
+    #claude-study-preview .study-header { padding: 20px 24px; border-bottom: 1px solid var(--study-border); padding-right: 100px; }
+    #claude-study-preview .study-brand { font-weight: 650; letter-spacing: -.02em; }
+    #claude-study-preview .study-caption { color: var(--study-muted); font-size: 13px; }
+    #claude-study-preview .study-body { display: grid; gap: 20px; padding: 24px; }
+    #claude-study-preview .study-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #claude-study-preview .study-spread { justify-content: space-between; }
+    #claude-study-preview button { font: inherit; min-height: 44px; border: 1px solid var(--study-border); border-radius: 9px; padding: 8px 14px; background: var(--study-bg); color: var(--study-text); }
+    #claude-study-preview button[aria-pressed="true"], #claude-study-preview .study-submit { background: var(--study-button); color: var(--study-on-button); border-color: var(--study-button); }
+    #claude-study-preview button:disabled { opacity: .55; }
+    #claude-study-preview p { margin: 0; }
+    #claude-study-preview .study-question { font-size: calc(var(--study-font) + 2px); line-height: 1.7; }
+    #claude-study-preview code { font: .94em ui-monospace, monospace; }
+    #claude-study-preview fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+    #claude-study-preview legend { margin-bottom: 12px; color: var(--study-muted); font-size: 14px; }
+    #claude-study-preview .study-option { display: flex; gap: 12px; align-items: baseline; border: 1px solid var(--study-border); border-radius: 10px; padding: 12px 14px; }
+    #claude-study-preview .study-option:has(input:checked) { background: var(--study-soft); border-color: var(--study-accent); }
+    #claude-study-preview input { accent-color: var(--study-accent); flex-shrink: 0; }
+    #claude-study-preview .study-translation { background: var(--study-soft); border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
+    #claude-study-preview .study-translation-label { font-size: 13px; color: var(--study-accent); font-weight: 650; }
+    #claude-study-preview .study-result { border-top: 1px solid var(--study-border); padding-top: 18px; display: grid; gap: 10px; }
+    #claude-study-preview a { color: var(--study-accent); text-decoration: underline; }
+    @media(max-width: 480px) {
+      #claude-study-preview .study-header { padding-left: 16px; }
+      #claude-study-preview .study-body { padding: 16px; gap: 16px; }
+      #claude-study-preview .study-option { padding: 12px; }
+    }
+  </style>
+  <article class="study-app" aria-label="Màn hình luyện tập Anh–Việt">
+    <header class="study-header">
+      <div class="study-brand">Claude Study · Việt Nam</div>
+      <div class="study-caption">CCDV-F · Câu hỏi minh họa tự soạn</div>
+    </header>
+    <div class="study-body">
+      <div class="study-row study-spread">
+        <div class="study-row" aria-label="Chế độ học">
+          <button type="button" data-mode="practice" aria-pressed="true">Luyện tập</button>
+          <button type="button" data-mode="exam" aria-pressed="false">Thi thử</button>
+        </div>
+        <span class="study-caption">Tools &amp; MCP</span>
+      </div>
+      <p class="study-question" lang="en" id="study-question">A support assistant receives a <code>tool_use</code> response for <code>lookup_order</code>. What should the application do next?</p>
+      <div class="study-row" id="study-translate-actions">
+        <button type="button" id="study-translate">Dịch câu hỏi</button>
+        <button type="button" id="study-translate-selection" hidden>Dịch đoạn đã chọn</button>
+      </div>
+      <aside class="study-translation" id="study-translation" aria-label="Bản dịch tiếng Việt" hidden>
+        <div class="study-row study-spread">
+          <span class="study-translation-label">EN → VI · Bản dịch mẫu</span>
+          <button type="button" id="study-close-translation" aria-label="Đóng bản dịch">Đóng</button>
+        </div>
+        <p id="study-translated-text"></p>
+        <div class="study-row"><button type="button" id="study-save">Lưu vào sổ từ vựng</button><span id="study-save-status" class="study-caption" aria-live="polite"></span></div>
+      </aside>
+      <p class="study-caption" id="study-mode-note">Bôi đen từ hoặc đoạn trong câu hỏi để tra nghĩa.</p>
+      <fieldset id="study-options" lang="en">
+        <legend>Select ONE answer.</legend>
+        <label class="study-option"><input type="radio" name="study-answer" value="A"><span>A. Display the tool call as the final answer.</span></label>
+        <label class="study-option"><input type="radio" name="study-answer" value="B"><span>B. Execute <code>lookup_order</code> and return a <code>tool_result</code>.</span></label>
+        <label class="study-option"><input type="radio" name="study-answer" value="C"><span>C. Return the system prompt as the tool result.</span></label>
+        <label class="study-option"><input type="radio" name="study-answer" value="D"><span>D. Repeat the request without executing the tool.</span></label>
+      </fieldset>
+      <div class="study-row"><button type="button" class="study-submit" id="study-submit">Kiểm tra câu trả lời</button><span id="study-validation" role="alert"></span></div>
+      <section class="study-result" id="study-result" aria-live="polite" hidden>
+        <strong id="study-result-title"></strong>
+        <p id="study-explanation"></p>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" target="_blank" rel="noopener noreferrer">Đối chiếu Claude Docs · How tool use works</a>
+      </section>
+    </div>
+  </article>
+  <script>
+    (() => {
+      const root = document.getElementById('claude-study-preview');
+      const get = id => root.querySelector('#' + id);
+      const question = get('study-question');
+      const fullText = question.textContent.trim();
+      const fullTranslation = 'Một trợ lý hỗ trợ nhận được phản hồi tool_use cho lookup_order. Ứng dụng nên thực hiện bước nào tiếp theo?';
+      const glossary = {
+        'tool_use': 'tool_use: khối phản hồi yêu cầu gọi công cụ.',
+        'tool_use response': 'Phản hồi yêu cầu gọi công cụ.',
+        'lookup_order': 'lookup_order: tên hàm tra cứu đơn hàng; giữ nguyên tên trong mã.',
+        'support assistant': 'Trợ lý hỗ trợ.',
+        'application': 'Ứng dụng.',
+        'what should the application do next?': 'Ứng dụng nên thực hiện bước nào tiếp theo?'
+      };
+      let mode = 'practice';
+      let selectedText = '';
+      let translatedText = '';
+      let submitted = false;
+      let saved = false;
+      function persist() {
+        if (!window.openai?.setWidgetState) return;
+        window.openai.setWidgetState({
+          modelContent: { preview: 'Claude Study', mode },
+          privateContent: { answer: root.querySelector('input:checked')?.value || '', submitted, translatedText, saved }
+        }).catch(() => {});
+      }
+      function render() {
+        root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+        get('study-translate-actions').hidden = mode === 'exam';
+        get('study-translation').hidden = mode === 'exam' || !translatedText;
+        get('study-translated-text').textContent = translatedText;
+        get('study-save-status').textContent = saved ? 'Đã lưu trong bản minh họa' : '';
+        get('study-mode-note').textContent = mode === 'exam' ? 'English only · Xem lời giải sau khi nộp bài.' : 'Bôi đen từ hoặc đoạn trong câu hỏi để tra nghĩa.';
+        get('study-submit').textContent = mode === 'exam' ? 'Nộp bài minh họa' : 'Kiểm tra câu trả lời';
+        get('study-result').hidden = !submitted;
+        if (submitted) {
+          const correct = root.querySelector('input:checked')?.value === 'B';
+          get('study-result-title').textContent = correct ? 'Đúng · Đáp án B' : 'Cần ôn lại · Đáp án B';
+          get('study-explanation').textContent = mode === 'exam'
+            ? 'For a client tool, the application executes the function and sends its result back in a tool_result block. The tool call itself is not the final answer.'
+            : 'Với công cụ phía ứng dụng, ứng dụng thực thi hàm rồi gửi kết quả về trong khối tool_result. A nhầm yêu cầu gọi công cụ với câu trả lời; C gửi sai dữ liệu; D bỏ qua bước thực thi.';
+        }
+      }
+      function restore(snapshot) {
+        if (!snapshot || snapshot.modelContent?.preview !== 'Claude Study') return;
+        mode = snapshot.modelContent.mode === 'exam' ? 'exam' : 'practice';
+        const details = snapshot.privateContent || {};
+        root.querySelectorAll('input[name="study-answer"]').forEach(input => { input.checked = input.value === details.answer; });
+        submitted = Boolean(details.submitted && root.querySelector('input:checked'));
+        translatedText = typeof details.translatedText === 'string' ? details.translatedText.slice(0,1000) : '';
+        saved = Boolean(details.saved);
+        render();
+      }
+      root.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+        mode = button.dataset.mode; submitted = false; get('study-validation').textContent = ''; render(); persist();
+      }));
+      get('study-translate').addEventListener('click', () => { translatedText = fullTranslation; saved = false; render(); persist(); });
+      document.addEventListener('selectionchange', () => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed || !question.contains(selection.anchorNode) || !question.contains(selection.focusNode)) return;
+        selectedText = selection.toString().trim();
+        get('study-translate-selection').hidden = !selectedText;
+      });
+      get('study-translate-selection').addEventListener('click', () => {
+        const normalized = selectedText.toLowerCase().replace(/\s+/g, ' ').trim();
+        translatedText = selectedText === fullText ? fullTranslation : glossary[normalized] || 'Bản minh họa chưa có bản dịch cho đoạn này. Có thể thử “tool_use”, “lookup_order” hoặc nút Dịch câu hỏi.';
+        saved = false; render(); persist();
+      });
+      get('study-close-translation').addEventListener('click', () => { translatedText = ''; render(); persist(); });
+      get('study-save').addEventListener('click', () => { saved = true; render(); persist(); });
+      root.querySelectorAll('input[name="study-answer"]').forEach(input => input.addEventListener('change', () => { submitted = false; get('study-validation').textContent = ''; render(); persist(); }));
+      get('study-submit').addEventListener('click', () => {
+        if (!root.querySelector('input:checked')) { get('study-validation').textContent = 'Hãy chọn một đáp án.'; return; }
+        get('study-validation').textContent = ''; submitted = true; render(); persist();
+      });
+      render(); restore(window.openai?.widgetState);
+      window.addEventListener('openai:set_globals', event => { if (event.detail?.globals?.widgetState) restore(event.detail.globals.widgetState); });
+      if (globalThis.Tweak) {
+        const design = { fontSize: 16 };
+        const app = root.querySelector('.study-app');
+        const tweak = new Tweak({ container: app, onChange: () => app.style.setProperty('--study-font', design.fontSize + 'px') });
+        tweak.addSlider(design, 'fontSize', { label: 'Cỡ chữ bài học', min: 16, max: 20, unit: 'px' });
+      }
+    })();
+  </script>
+</div>

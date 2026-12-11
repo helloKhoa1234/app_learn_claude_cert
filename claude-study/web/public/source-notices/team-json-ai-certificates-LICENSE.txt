@@ -1,0 +1,8 @@
+USER-PROVIDED QUESTION FILE
+Source named in the supplied file: AI Certificates (https://aicertificates.study/).
+Input file: claude-340-cau-hoi-dap-an-giai-thich.json
+SHA-256: 8ea225b1205ffa942df42f39c6119f0d0c0c933b029e2a51cac8035ba374df1a
+Imported from the local file supplied by the user for this internal study project.
+No open-source license is asserted for this material.
+Changes: normalized certificate/domain labels; combined scenario and question; preserved answer keys and every option explanation.
+The capture date is not an exam-version declaration. Technical answers have not been independently reviewed.

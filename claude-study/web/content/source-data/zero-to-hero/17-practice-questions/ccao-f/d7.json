@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "track": "CCAO-F",
+  "domain": 7,
+  "unofficial": true,
+  "notice": "Independently authored practice questions. Not official Anthropic exam content and not drawn from any exam.",
+  "questions": [
+    {
+      "id": "CCAO-F-D7-001",
+      "objective": "CCAO-F-7.1",
+      "type": "single",
+      "difficulty": "foundation",
+      "category": "troubleshooting",
+      "scenario": "Claude keeps writing 800-word answers for Joel at Relecloud when he wants a few sentences. His prompt says, \"Don't be too wordy.\"",
+      "question": "What is the most effective fix?",
+      "options": {
+        "A": "Repeat \"don't be wordy\" several times in the prompt so that the instruction carries more weight.",
+        "B": "Say concretely what you want: \"Answer in three sentences or fewer.\"",
+        "C": "Ask Claude to explain why its answers are so long, so it becomes aware of the problem and adjusts.",
+        "D": "Switch to the most capable model, which is better at judging the right length for each question."
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Vague or negative instructions leave room for interpretation. Saying what you want, with a concrete measure, is more reliable than saying what to avoid.",
+      "why_incorrect": {
+        "A": "Repetition does not define what length is acceptable.",
+        "C": "An explanation does not change the next output; a clear instruction does.",
+        "D": "Model choice does not fix an unclear length requirement."
+      },
+      "module": "24-troubleshooting/prompts-and-outputs.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-002",
+      "objective": "CCAO-F-7.1",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "Claude's weekly sales summaries for VanArsdel Foods are inconsistent: sometimes a table, sometimes prose, and regional figures are occasionally missing.",
+      "question": "Which TWO prompt changes target the root causes?",
+      "options": {
+        "A": "List the required regions explicitly and ask Claude to write \"no data\" when a region is missing from the input.",
+        "B": "Remove the regional breakdown from the input, so Claude has less data to handle and the summary is simpler and more uniform.",
+        "C": "Use a fresh chat each day, so that earlier summaries in the conversation do not influence the structure of the new one.",
+        "D": "Add a line asking Claude to be more consistent this week and to keep the same style as the previous summaries.",
+        "E": "Specify an exact output structure, for example a table with fixed columns and a three-bullet commentary."
+      },
+      "answer": [
+        "A",
+        "E"
+      ],
+      "explanation": "Inconsistent format comes from an unspecified structure; missing items come from unstated completeness requirements. Specify both explicitly, including how to handle gaps.",
+      "why_incorrect": {
+        "B": "Removing data makes the summary less complete, not more.",
+        "C": "Changing chats does not define format or completeness.",
+        "D": "A general request does not define what consistency means."
+      },
+      "module": "24-troubleshooting/prompts-and-outputs.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-003",
+      "objective": "CCAO-F-7.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "A Contoso Health analyst asks Claude in a Project to answer questions from uploaded clinic procedures. Claude sometimes answers from general knowledge instead of the procedures, giving advice that differs from local practice.",
+      "question": "What is the best fix?",
+      "options": {
+        "A": "Ask questions in shorter sentences.",
+        "B": "Turn on memory so that, over time, Claude learns the clinic's procedures from the questions staff ask.",
+        "C": "In the Project instructions, require answers only from the procedures, with quotes, and a clear note when they do not cover the question.",
+        "D": "Upload general medical reference textbooks as well, so Claude has a fuller picture and relies less on its own general knowledge."
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "When answers must reflect specific documents, say so explicitly, require quotes and give Claude permission to say the documents do not cover something. This reduces reliance on general knowledge.",
+      "why_incorrect": {
+        "A": "Question length does not determine which source Claude relies on.",
+        "B": "Memory does not replace explicit grounding in the approved documents.",
+        "D": "More general material increases the chance of answers that differ from local procedures."
+      },
+      "module": "14-evaluation-and-testing/06-diagnosing-failures.md",
+      "references": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-004",
+      "objective": "CCAO-F-7.1",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Claude drafts excellent first-round interview summaries for Northwind Lending's HR team, but consistently rates every candidate as a \"strong hire\", even when the interviewer's notes are negative.",
+      "question": "What is the most likely cause, and the best fix?",
+      "options": {
+        "A": "A faster model would be less generous, because slower models spend more effort finding positives.",
+        "B": "No rating rubric was defined; give criteria with examples per level and ask Claude to cite the notes behind each rating.",
+        "C": "The interview notes are too long, so Claude reads mainly the opening section, which tends to be positive.",
+        "D": "Claude is designed to describe people positively, so it cannot give negative assessments of candidates."
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Ratings drift towards generic positivity when standards are undefined. A rubric with examples for each level, plus evidence for each rating, anchors judgements in the notes. Humans still make the hiring decision.",
+      "why_incorrect": {
+        "A": "Speed does not affect leniency; criteria do.",
+        "C": "The summaries are otherwise accurate, so the notes are being read.",
+        "D": "Claude can give critical assessments when given clear criteria; the gap is the missing rubric."
+      },
+      "module": "14-evaluation-and-testing/06-diagnosing-failures.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-005",
+      "objective": "CCAO-F-7.1",
+      "type": "single",
+      "difficulty": "foundation",
+      "category": "concept",
+      "scenario": "A team lead at Alpine Ski House wants a quick checklist for diagnosing a poor Claude response.",
+      "question": "Which first question is most useful?",
+      "options": {
+        "A": "Did my prompt give Claude the context, task, format and constraints it needed?",
+        "B": "Did I phrase the request politely enough for Claude to make its best effort?",
+        "C": "Is the model having a technical problem today, and would trying again later give a better response?",
+        "D": "Was the response long enough to cover the topic in sufficient detail?"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Most underperformance traces back to the prompt or inputs. Checking for missing context, unclear tasks, unspecified formats and unstated constraints resolves the majority of issues.",
+      "why_incorrect": {
+        "B": "Politeness is fine but does not supply missing requirements.",
+        "C": "Outages are rare; most poor outputs trace to missing context or unclear instructions.",
+        "D": "Length is only one aspect and may not be the problem at all."
+      },
+      "module": "24-troubleshooting/prompts-and-outputs.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-006",
+      "objective": "CCAO-F-7.2",
+      "type": "single",
+      "difficulty": "foundation",
+      "category": "scenario",
+      "scenario": "Readers of Fabrikam Retail's internal newsletter, drafted with Claude, say the articles are too formal. The editor wants to adjust.",
+      "question": "What is the best next step?",
+      "options": {
+        "A": "Keep the formal style, because it is safer for company-wide communication and readers will adjust to it over time.",
+        "B": "Ask readers to get used to the formal style.",
+        "C": "Update the instructions with the new tone guidance and examples, then check the next issue against reader feedback.",
+        "D": "Stop using Claude for the newsletter, since a tone problem shows it cannot match the company's culture."
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Feedback should change the configuration that produces the output. Updating instructions with examples and checking the effect closes the loop.",
+      "why_incorrect": {
+        "A": "The goal is a newsletter people read; feedback indicates a gap.",
+        "B": "This places the burden on readers rather than fixing the output.",
+        "D": "The tone is adjustable; abandoning the tool is unnecessary."
+      },
+      "module": "03-prompt-engineering/08-iterating-on-prompts.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-007",
+      "objective": "CCAO-F-7.2",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Coho Winery's tasting-room team has used a Claude-drafted visitor FAQ for a month. Staff note that three questions are often asked but missing, and two answers are often misunderstood.",
+      "question": "Which TWO adjustments are most appropriate?",
+      "options": {
+        "A": "Ask Claude to add 50 more likely questions, so that the FAQ anticipates everything visitors could possibly ask.",
+        "B": "Remove the FAQ and return to relying on staff knowledge, since the gaps show the document cannot keep up with visitors' questions.",
+        "C": "Rewrite the two misunderstood answers with Claude, testing the new wording with a few staff before publishing.",
+        "D": "Keep the misunderstood answers because they are technically accurate.",
+        "E": "Ask Claude to draft answers for the three missing questions, using source material staff provide."
+      },
+      "answer": [
+        "C",
+        "E"
+      ],
+      "explanation": "Use real-world feedback to make targeted changes: fill observed gaps with grounded content and fix confusing answers, then test the changes.",
+      "why_incorrect": {
+        "A": "Adding unrequested questions makes the FAQ harder to use.",
+        "B": "The FAQ has value; targeted fixes are better than removal.",
+        "D": "If readers misunderstand, the answer fails its purpose."
+      },
+      "module": "14-evaluation-and-testing/05-ab-testing-and-iteration.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-008",
+      "objective": "CCAO-F-7.2",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Tailspin Travel tried two versions of Project instructions for drafting client itineraries. Version A produces more detailed itineraries; Version B produces shorter ones that agents edit less. Agents prefer B, but two clients complained B omitted transfer times.",
+      "question": "What is the best decision?",
+      "options": {
+        "A": "Keep Version B, add an explicit requirement for transfer times, and confirm with fresh test itineraries.",
+        "B": "Keep Version B unchanged, since agents use it every day and their preference is the best measure of quality.",
+        "C": "Run Version A and Version B in alternate weeks for another month and compare edit time and complaints.",
+        "D": "Switch back to Version A, since its more detailed itineraries are less likely to omit any client-facing information."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Adjust based on evidence from all stakeholders: keep what works, fix the specific failure, and verify the change.",
+      "why_incorrect": {
+        "B": "This ignores a client-facing omission.",
+        "C": "The omission is already identified; more alternating delays the fix and keeps exposing clients to it.",
+        "D": "This discards B's benefits; the specific gap can be fixed instead."
+      },
+      "module": "14-evaluation-and-testing/05-ab-testing-and-iteration.md",
+      "references": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-009",
+      "objective": "CCAO-F-7.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "After a week of feedback, Trey Research's research assistant Project has accumulated ten new instructions added one at a time. Results are now worse than before.",
+      "question": "What is the most sensible way to proceed?",
+      "options": {
+        "A": "Review the instructions together, remove duplicates and conflicts, and test the result on fixed sample questions.",
+        "B": "Switch to a different model whenever results get worse, since the newer instructions may suit another model better.",
+        "C": "Add one more instruction telling Claude to follow the previous instructions carefully and consistently.",
+        "D": "Revert permanently to having no instructions."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Feedback-driven changes accumulate. Periodically consolidating instructions and testing against a fixed set of examples keeps them coherent.",
+      "why_incorrect": {
+        "B": "The cause is the instructions, not the model.",
+        "C": "Adding more instructions compounds the conflict and clutter.",
+        "D": "This discards all improvements instead of fixing the accumulated issues."
+      },
+      "module": "14-evaluation-and-testing/05-ab-testing-and-iteration.md",
+      "references": [
+        "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-010",
+      "objective": "CCAO-F-7.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Booking agents at Lakeshore Coach Tours ask Claude about 40 times a day to work out baggage fees. The fee table and rules are fixed for the season and purely arithmetic, yet each answer needs a chat round trip, and occasionally two agents get different totals for the same booking.",
+      "question": "Which workflow change would most improve efficiency and consistency?",
+      "options": {
+        "A": "Have Claude build a small fee-calculator artifact from the table, test it on known bookings, and share it with the agents.",
+        "B": "Put the fee table in a shared Project with instructions, so agents ask Claude in a Project chat rather than a blank one.",
+        "C": "Write a detailed prompt template with the fee rules that each agent pastes into a new chat before every booking query.",
+        "D": "Ask Claude each morning to compute fees for the day's expected bookings in one long message, and circulate the results."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "When the same rule-based calculation is repeated many times a day, a reusable tool beats repeated conversations. Claude can build interactive artifacts such as a small calculator; once it is checked against known cases and shared, agents get instant, identical answers without a chat for each booking. Claude stays useful for updating the tool when the rules change.",
+      "why_incorrect": {
+        "B": "A Project removes the set-up, but each fee still needs a chat round trip, and answers can still vary between conversations.",
+        "C": "A template standardises the prompt but keeps a full chat for every booking and does not guarantee identical totals.",
+        "D": "Bookings arrive throughout the day, so a morning batch misses later ones, and a long message is harder to check line by line."
+      },
+      "module": "05-claude-products-and-models/05-artifacts-and-output-formats.md",
+      "references": [
+        "https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-011",
+      "objective": "CCAO-F-7.3",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Acme Logistics' customer operations team uses Claude daily. Usage reports show they hit limits early each week.",
+      "question": "Which TWO changes are most likely to improve efficiency without reducing quality?",
+      "options": {
+        "A": "Use research for every question, so that answers are complete first time and fewer follow-up messages are needed.",
+        "B": "Continue in one long-running chat, so that Claude keeps the team's full context and nobody has to re-explain anything.",
+        "C": "Use a lighter model for routine formatting and rewriting tasks.",
+        "D": "Combine related questions into one well-specified message instead of many quick follow-ups.",
+        "E": "Attach every team file to every chat."
+      },
+      "answer": [
+        "C",
+        "D"
+      ],
+      "explanation": "Efficiency comes from fewer, clearer requests, the right model for the task and avoiding unnecessary heavy features or attachments.",
+      "why_incorrect": {
+        "A": "Research uses more of the allowance and is unnecessary for routine questions.",
+        "B": "Very long conversations consume more usage as the history grows.",
+        "E": "Large unnecessary attachments add usage without improving answers."
+      },
+      "module": "03-prompt-engineering/08-iterating-on-prompts.md",
+      "references": [
+        "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-012",
+      "objective": "CCAO-F-7.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Datum Corp's analysts each write their own long prompt every month to produce a quarterly-results briefing in a fixed house format. Outputs vary between analysts and the process takes hours.",
+      "question": "Which change best standardises and speeds up the workflow?",
+      "options": {
+        "A": "Package the house format and steps as a Skill, or a shared Project with instructions and templates.",
+        "B": "Let each analyst use a different model and compare results, then standardise on whichever looks best.",
+        "C": "Have one experienced analyst produce the briefings manually, so that the format stays consistent.",
+        "D": "Ask each analyst to write longer, more detailed personal prompts that describe the house format precisely."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Repeatable procedures belong in reusable configurations. Skills package instructions and resources that Claude loads when relevant, and shared Projects hold common instructions and templates, so everyone follows the same steps.",
+      "why_incorrect": {
+        "B": "This increases variation rather than standardising.",
+        "C": "This creates a bottleneck instead of a repeatable process.",
+        "D": "Longer individual prompts keep the variation between analysts."
+      },
+      "module": "04-context-engineering/06-progressive-disclosure-and-skills.md",
+      "references": [
+        "https://support.claude.com/en/articles/12512176-what-are-skills",
+        "https://support.claude.com/en/articles/9517075-what-are-projects"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-013",
+      "objective": "CCAO-F-7.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Graphic Design Institute's communications officer asks Claude to draft each of 12 programme brochures from scratch, explaining the format every time.",
+      "question": "Which workflow change best improves efficiency?",
+      "options": {
+        "A": "Write the brochures manually and use Claude only for spelling.",
+        "B": "Draft each brochure in a new chat with a different layout each time, then choose the layout that works best for the set.",
+        "C": "Ask Claude to write all 12 brochures in one very long reply without a template.",
+        "D": "Store one approved template and example in a Project with instructions, then draft each brochure from its own facts."
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Templates and examples stored in a Project remove repeated set-up and improve consistency, letting each request focus on the specific content.",
+      "why_incorrect": {
+        "A": "This forgoes most of the time savings.",
+        "B": "Varying the format for each brochure creates inconsistency across the set.",
+        "C": "One huge reply without a template risks inconsistent quality and is hard to review."
+      },
+      "module": "05-claude-products-and-models/04-projects-and-knowledge.md",
+      "references": [
+        "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-014",
+      "objective": "CCAO-F-7.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "Harbour Lane Clinics' office manager runs a Project that answers staff questions about leave. Asked how many holiday days can carry over, Claude says 5 on one day and 10 on another. The Project's knowledge holds both the 2025 and the 2026 staff handbooks.",
+      "question": "What is the most likely cause, and the best fix?",
+      "options": {
+        "A": "The two handbooks conflict; remove the outdated one and ask Claude to name the source document in each answer.",
+        "B": "Staff questions are too brief; ask staff to add \"please be accurate\" to the end of every question they type.",
+        "C": "The 2026 handbook is outweighed; upload two more copies of it so that it dominates the older handbook.",
+        "D": "The current model is unsuited to policy questions; switch to another model and ask each question twice to compare."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Claude uses everything in Project knowledge, so two handbooks with different carry-over rules give it conflicting sources and inconsistent answers. Removing the superseded version fixes the root cause, and asking Claude to name its source makes any remaining conflict easy to spot.",
+      "why_incorrect": {
+        "B": "A vague request for accuracy does not tell Claude which of two contradictory documents is current.",
+        "C": "Duplicate copies leave the conflicting 2025 rule in place and waste Project knowledge capacity.",
+        "D": "The inconsistency comes from contradictory sources, which would mislead any model; asking twice does not resolve which is current."
+      },
+      "module": "05-claude-products-and-models/04-projects-and-knowledge.md",
+      "references": [
+        "https://support.claude.com/en/articles/9517075-what-are-projects",
+        "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-015",
+      "objective": "CCAO-F-7.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Brightwater Housing Trust drafts tenant letters in a Project. Over two weeks the compliance reviewer left 14 comments. Three issues recur in most letters: the complaints route is missing, jargon is unexplained, and deadlines lack dates. The other comments are one-off wording preferences.",
+      "question": "What is the best way to adjust the approach?",
+      "options": {
+        "A": "Leave the instructions as they are and fix each comment by hand, since the reviewer's feedback varies between letters.",
+        "B": "Add the three recurring issues as specific Project instructions, fix one-offs per letter, and review the next batch.",
+        "C": "Paste all 14 comments into the Project instructions so that every preference the reviewer has voiced is always applied.",
+        "D": "Have Claude write two versions of every new letter and send the reviewer whichever version reads more formally."
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Feedback is most useful when you separate recurring patterns from one-off preferences. Turning the three recurring issues into specific, testable instructions removes them at the source, while one-offs stay as individual edits. Checking the next batch with the reviewer confirms the change worked.",
+      "why_incorrect": {
+        "A": "This ignores the clear pattern in the feedback, so the same three issues keep returning in every letter.",
+        "C": "Adding every one-off preference bloats the instructions and can introduce conflicts that make results worse.",
+        "D": "Formality is not what the reviewer flagged, and two versions double the review effort without fixing the issues."
+      },
+      "module": "03-prompt-engineering/08-iterating-on-prompts.md",
+      "references": [
+        "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      ]
+    },
+    {
+      "id": "CCAO-F-D7-016",
+      "objective": "CCAO-F-7.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Orchard Valley Co-op's coordinator keeps the volunteer rota in a Google Doc that changes several times a week. Every Monday she exports it to PDF, deletes last week's copy from her private Project's files and uploads the new one before Claude drafts the weekly volunteer email. When she forgets, Claude uses an old rota.",
+      "question": "Which change best removes the wasteful step?",
+      "options": {
+        "A": "Add the Google Doc to the Project's files with the Google Drive option, so Claude uses its latest version.",
+        "B": "Paste the full rota text into each Monday chat instead of uploading a file, so Claude sees that week's version.",
+        "C": "Ask Claude to draft four weeks of volunteer emails at once from the current rota, cutting the number of uploads.",
+        "D": "Add a Project instruction asking Claude to warn her whenever the uploaded rota seems older than one week."
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "In a private Project, Google Docs added from Google Drive sync directly, so Claude always works from the latest version. This removes the weekly export, delete and upload routine and the risk of drafting from a stale rota.",
+      "why_incorrect": {
+        "B": "Pasting is still a manual weekly step that she can forget, so it does not remove the waste or the risk.",
+        "C": "The rota changes several times a week, so emails drafted weeks ahead would quickly be wrong.",
+        "D": "Claude cannot reliably tell how current a rota is, and the manual export and upload routine remains."
+      },
+      "module": "05-claude-products-and-models/04-projects-and-knowledge.md",
+      "references": [
+        "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+      ]
+    }
+  ]
+}

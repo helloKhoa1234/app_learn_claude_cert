@@ -1,0 +1,32 @@
+# Downloaded source repositories. Required source snapshots are committed in
+# claude-study/web/content/source-data instead.
+/claude-study/content/upstream/
+
+# Installed dependencies and generated build/runtime state
+node_modules/
+dist/
+.next/
+.vinext/
+.wrangler/
+.sites-runtime/
+.npm-cache/
+*.tsbuildinfo
+
+# Test artifacts and package-manager logs
+coverage/
+test-results/
+playwright-report/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Machine-local files. Keep authored configuration and data, including
+# claude-study/web/.openai/hosting.json and package-lock.json.
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.sample
+.dev.vars*
+*.pem

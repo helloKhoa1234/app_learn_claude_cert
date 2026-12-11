@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "track": "CCAR-P",
+  "domain": 7,
+  "unofficial": true,
+  "notice": "Independently authored practice questions. Not official Anthropic exam content and not drawn from any exam.",
+  "questions": [
+    {
+      "id": "CCAR-P-D7-001",
+      "objective": "CCAR-P-7.1",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "security",
+      "scenario": "Woodgrove Bank is rolling out Claude Code to 400 engineers. Security requires that no developer can allow Claude Code to read files under `secrets/` or run `curl` to arbitrary hosts, regardless of their personal settings.",
+      "question": "Which configuration approach enforces this?",
+      "options": {
+        "A": "Put the deny rules in managed settings on every machine, which take precedence over user, project and local settings",
+        "B": "Distribute a standard user settings file containing the deny rules through the dotfiles repository that every engineer installs",
+        "C": "Write the restrictions into each project CLAUDE.md and the onboarding guide so that Claude and engineers both know the policy",
+        "D": "Add the deny rules to a checked-in `.claude/settings.json` in every repository, with a CI check that fails if the file is changed"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Claude Code applies settings in a precedence order, and managed settings (delivered through a `managed-settings.json` file, MDM policy or server-managed settings) sit at the top: nothing in a developer's user, project or local settings, or a command-line flag, overrides a managed key. Putting deny rules for the sensitive paths and commands in managed settings therefore enforces the policy organisation-wide. Project or user settings can be overridden or edited by developers, and CLAUDE.md guidance is only advisory.",
+      "why_incorrect": {
+        "B": "User settings have the lowest precedence and each engineer can edit them.",
+        "C": "CLAUDE.md is guidance Claude reads, not an enforced permission rule.",
+        "D": "A checked-in project settings file only covers that repository, and developers can edit or remove it in their own working copy. Only managed settings are enforced centrally and cannot be changed by the developer."
+      },
+      "module": "09-claude-code/04-permissions-and-settings.md",
+      "references": [
+        "https://code.claude.com/docs/en/settings",
+        "https://code.claude.com/docs/en/permissions"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-002",
+      "objective": "CCAR-P-7.1",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Fabrikam Retail's platform team wants every Claude Code session in its monorepo to know the build commands, coding conventions and the rule that database migrations need a reviewer, without each developer configuring anything.",
+      "question": "Which TWO mechanisms are most appropriate? (Choose 2.)",
+      "options": {
+        "A": "A checked-in `.claude/settings.json` with shared permission rules and hooks for the migrations directory",
+        "B": "A project CLAUDE.md checked into the repository with build commands and conventions",
+        "C": "Each developer's `CLAUDE.local.md` file, populated from a template the platform team publishes",
+        "D": "A user-level `~/.claude/CLAUDE.md` that each developer copies from the platform team's template with the build commands",
+        "E": "A shared prompt snippet that developers paste at the start of each session from the team wiki"
+      },
+      "answer": [
+        "A",
+        "B"
+      ],
+      "explanation": "A project CLAUDE.md checked into the repository gives every session the shared commands and conventions automatically. Team-shared settings in `.claude/settings.json` (also checked in) let the team define permission rules and hooks consistently, for example requiring approval for edits under the migrations directory. Personal `CLAUDE.local.md` or user-level files depend on each developer setting them up, and pasting instructions into each session does not scale.",
+      "why_incorrect": {
+        "C": "Local files are personal and normally git-ignored, so each developer must set them up and they drift.",
+        "D": "User-level memory applies across all projects and depends on each developer copying and updating it; the requirement was no per-developer setup.",
+        "E": "Pasting instructions into each session depends on every developer remembering, and it does not scale."
+      },
+      "module": "09-claude-code/03-claude-md-and-memory.md",
+      "references": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/settings"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-003",
+      "objective": "CCAR-P-7.1",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "architecture",
+      "scenario": "Contoso Health wants Claude Code to block any command that writes to production database hosts, even if a developer approves it by mistake, and to log the attempt centrally.",
+      "question": "Which mechanism best meets this requirement?",
+      "options": {
+        "A": "A CLAUDE.md rule forbidding production connections, backed by a quarterly audit of developers' shell histories",
+        "B": "Deny rules for commands containing the production host names, added to each repository's project settings so that Claude Code refuses to run any of them",
+        "C": "A `PreToolUse` hook, deployed through managed settings, that inspects commands, blocks those targeting production database hosts and logs the attempt",
+        "D": "A `PostToolUse` hook that sends an alert to the security team whenever a command touches a production database host"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Hooks run deterministic code at defined points in Claude Code's lifecycle. A `PreToolUse` hook can inspect each tool call before it executes and block it, and the same hook can emit a log event. Deployed through managed settings, it applies to every developer. Instructions in CLAUDE.md are advisory, prefix-based deny rules in project settings are easy to bypass, and a `PostToolUse` hook fires only after the command has run.",
+      "why_incorrect": {
+        "A": "CLAUDE.md is advisory, and a quarterly audit finds the write months after it happened.",
+        "B": "Bash permission patterns are fragile for constraining arguments such as host names buried in arbitrary commands, and nothing records centrally what was blocked.",
+        "D": "A `PostToolUse` hook runs after the command has executed, so it can alert but not block."
+      },
+      "module": "09-claude-code/06-hooks.md",
+      "references": [
+        "https://code.claude.com/docs/en/hooks"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-004",
+      "objective": "CCAR-P-7.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "cost-performance",
+      "scenario": "Lucerne Publishing's engineering manager wants to control Claude Code spend across teams while keeping developers productive.",
+      "question": "Which approach is most effective?",
+      "options": {
+        "A": "Set a hard monthly token quota for every developer that blocks Claude Code once reached, sized from average usage across the engineering teams",
+        "B": "Have each team lead review the monthly invoice line by line and ask the heaviest users on their team to justify their usage at the next sprint retrospective meeting",
+        "C": "Enable usage telemetry by team, set organisation model defaults in managed settings, and coach efficient context habits such as clearing context between tasks",
+        "D": "Make the smallest available model the managed default for every task, and let developers request exceptions through a ticket"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Cost management starts with visibility: enabling telemetry or usage reporting by team shows where spend goes. From there, teams can set sensible defaults (for example which models are available through managed settings), share efficient practices such as clearing or compacting context between unrelated tasks, and review outliers. Arbitrary quotas, forced model downgrades or after-the-fact invoice reviews, without data, hurt productivity.",
+      "why_incorrect": {
+        "A": "A quota sized from an average, without data on why usage differs, blocks heavy legitimate users mid-task and hurts productivity.",
+        "B": "Invoice review is late, coarse and lacks the per-team visibility needed to change habits.",
+        "D": "Forcing the smallest model on hard tasks can raise cost per completed task through retries and rework."
+      },
+      "module": "09-claude-code/08-team-rollout.md",
+      "references": [
+        "https://code.claude.com/docs/en/costs",
+        "https://code.claude.com/docs/en/monitoring-usage"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-005",
+      "objective": "CCAR-P-7.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Wingtip Toys wants Claude to review every pull request automatically for missing tests and obvious security issues, posting comments on the PR.",
+      "question": "Which integration is most appropriate?",
+      "options": {
+        "A": "Have the tech lead paste each day's merged diffs into a Claude chat and file follow-up issues for any problems found",
+        "B": "Add a pre-commit hook that runs Claude Code locally on each developer's staged changes and prints review findings in the terminal",
+        "C": "Run Claude Code in CI on each pull request, via GitHub Actions or headless mode, with a set review prompt and scoped permissions",
+        "D": "Run Claude Code in CI on each pull request with full repository permissions, and let it approve and merge changes that pass its own automated review checks"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "Running Claude Code non-interactively in CI, for example through the Claude Code GitHub Actions integration or headless mode, lets the review run on every pull request with a defined prompt and scoped permissions and post comments back. It remains a supplement to human review. Local hooks are easy to bypass, after-merge review comes too late, and letting the bot approve and merge removes human review.",
+      "why_incorrect": {
+        "A": "Reviewing after merge misses the chance to fix issues before they land and is a manual, inconsistent step.",
+        "B": "Local hooks can be skipped, do not post to the pull request and depend on each developer's setup.",
+        "D": "Automated review supplements human review; granting merge rights and broad permissions removes that oversight and widens the blast radius."
+      },
+      "module": "09-claude-code/09-headless-ci-and-agent-sdk.md",
+      "references": [
+        "https://code.claude.com/docs/en/github-actions",
+        "https://code.claude.com/docs/en/headless"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-006",
+      "objective": "CCAR-P-7.2",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "concept",
+      "scenario": "Relecloud's developers use Claude Code for large refactors. Results are inconsistent: sometimes it edits dozens of files before anyone notices a wrong approach.",
+      "question": "Which TWO workflow practices most improve outcomes? (Choose 2.)",
+      "options": {
+        "A": "Turn off permission prompts for refactors so long edit sequences are not interrupted",
+        "B": "Give Claude tests or build commands it can run to verify each step as it goes",
+        "C": "Keep instructions brief and high level so Claude can choose the most idiomatic approach",
+        "D": "Have Claude explore the code and propose a plan for review before it makes any edits",
+        "E": "Ask for the whole refactor in one detailed message so Claude has full context from the start"
+      },
+      "answer": [
+        "B",
+        "D"
+      ],
+      "explanation": "For larger changes, asking Claude to explore and propose a plan before editing (for example using plan mode) lets the developer correct the approach early. Giving Claude a way to verify its work, such as tests or a build command it can run, lets it check changes as it goes. Turning off permissions for speed or giving vaguer instructions increases the chance of large, wrong changes.",
+      "why_incorrect": {
+        "A": "Removing checkpoints lets a wrong approach spread across more files before anyone notices.",
+        "C": "Vaguer instructions increase the chance Claude picks an approach the team did not intend.",
+        "E": "Detail helps, but asking for everything in one go without a reviewed plan still lets a wrong approach run across dozens of files."
+      },
+      "module": "09-claude-code/05-commands-skills-subagents.md",
+      "references": [
+        "https://www.anthropic.com/engineering/claude-code-best-practices",
+        "https://code.claude.com/docs/en/common-workflows"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-007",
+      "objective": "CCAR-P-7.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Fourth Coffee's teams repeat the same multistep workflows in Claude Code: creating a service from a template, writing release notes and running a security checklist. Each developer prompts these differently.",
+      "question": "Which mechanism best standardises these workflows across teams?",
+      "options": {
+        "A": "Collect each team's best prompts into a shared snippets library on the wiki, with a named owner for each workflow",
+        "B": "Package each workflow as a Skill, shared through the repository or a team plugin, as one version-controlled procedure",
+        "C": "Write the three workflows out step by step in every repository's CLAUDE.md, so the full procedures are loaded into each session automatically",
+        "D": "Run training sessions with recorded examples showing the recommended way to prompt each of the three workflows"
+      },
+      "answer": [
+        "B"
+      ],
+      "explanation": "Reusable workflows can be packaged as Skills (and shared through plugins), giving a consistent, version-controlled procedure that Claude loads when relevant or that developers invoke by name. Distributing them as a plugin or through the repository keeps every team on the same version. Wiki snippets, training or bloating every CLAUDE.md do not standardise the workflow as well.",
+      "why_incorrect": {
+        "A": "Snippets still depend on developers copying them correctly, and versions drift between the wiki and use.",
+        "C": "Loading full procedures into every session wastes context on unrelated work, and copies drift across repositories.",
+        "D": "Training improves skill but does not give everyone the same executable, version-controlled procedure."
+      },
+      "module": "09-claude-code/05-commands-skills-subagents.md",
+      "references": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/plugins"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-008",
+      "objective": "CCAR-P-7.3",
+      "type": "multiple",
+      "select": 2,
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Kestrel Payments' on-call engineer uses Claude Code to investigate a production incident. The service's logs are large and the engineer is worried about context filling with log noise.",
+      "question": "Which TWO practices are most effective? (Choose 2.)",
+      "options": {
+        "A": "Run `/compact` after each log read so a summary replaces the raw output and the context stays small",
+        "B": "Paste the full log files into the conversation once at the start so Claude has the complete picture before investigating",
+        "C": "Ask Claude to search logs with targeted filters, such as the request ID and incident time window, instead of reading entire files",
+        "D": "Delegate log searches to a subagent that returns a condensed summary, keeping the main context focused",
+        "E": "Give Claude Code read and write access to the production hosts so it can inspect live state and apply a hotfix quickly"
+      },
+      "answer": [
+        "C",
+        "D"
+      ],
+      "explanation": "Subagents run with their own context window, so delegating log searches to a subagent that returns only a condensed finding keeps the main session focused. Asking Claude to filter logs with targeted commands (grep for the request ID or time window) rather than reading whole files reduces noise further. Pasting full logs, compacting after reading whole files or granting production write access adds noise or risk.",
+      "why_incorrect": {
+        "A": "Compacting after the fact still pulls whole files into context first and can drop details the investigation needs.",
+        "B": "Full logs fill the context with noise, which is the problem the engineer wants to avoid.",
+        "E": "Production write access adds risk without addressing context noise."
+      },
+      "module": "09-claude-code/05-commands-skills-subagents.md",
+      "references": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-009",
+      "objective": "CCAR-P-7.3",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "troubleshooting",
+      "scenario": "A developer at Northwind Lending reports that an MCP server configured for Claude Code is not available in their session, while it works for colleagues.",
+      "question": "What is the most effective first diagnostic step?",
+      "options": {
+        "A": "Reinstall Claude Code and clear its cache on the developer's machine so the MCP configuration is reloaded from scratch",
+        "B": "Copy a colleague's working `~/.claude.json` onto the developer's machine so their MCP configuration matches the team's",
+        "C": "Ask the platform team to restart the MCP server process on the shared host, then check its logs for errors from the developer's connection attempts in the session",
+        "D": "Run `claude mcp list` to check each server's status and scope, including whether a project-scoped server awaits the developer's approval or needs authentication"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Start with the tool's own diagnostics. `claude mcp list` shows each configured server with a health status (for example connected, needs authentication, failed to connect, or pending approval for a project-scoped server from `.mcp.json` that this developer has not yet approved). That reveals whether the server is configured in a scope the developer's session uses and why it is unavailable. Reinstalling, copying another person's configuration or restarting a server that works for others does not target the likely causes.",
+      "why_incorrect": {
+        "A": "Reinstalling is disruptive and does not reveal whether the cause is scope, approval or authentication.",
+        "B": "Overwriting the developer's configuration with a colleague's discards their own settings and credentials without diagnosing the cause.",
+        "C": "The server works for colleagues, so the fault is likely in this developer's configuration, not the server process."
+      },
+      "module": "09-claude-code/07-mcp-in-claude-code.md",
+      "references": [
+        "https://code.claude.com/docs/en/mcp"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-010",
+      "objective": "CCAR-P-7.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "scenario",
+      "scenario": "Tailspin Insurance runs Claude Code headlessly in a nightly job that triages failing tests. Some nights the job hangs and never produces output.",
+      "question": "Which change most improves the job's operational reliability?",
+      "options": {
+        "A": "Run the job interactively in a terminal multiplexer so an engineer can attach and answer any permission prompts that appear",
+        "B": "Run the job with every permission check bypassed inside the CI container so no prompt can block it, relying on the container's isolation instead",
+        "C": "Wrap the job in a watchdog that restarts Claude Code whenever it produces no output for thirty minutes, up to five attempts a night",
+        "D": "Pre-approve the headless run's allowed tools, set turn and time limits, request structured output, and fail visibly on timeout"
+      },
+      "answer": [
+        "D"
+      ],
+      "explanation": "Unattended runs need explicit bounds and pre-approved permissions: a headless run has no one to answer permission prompts, so the allowed tools should be configured in advance, with a turn or time limit and structured output that the job checks. Logging the run and failing loudly on timeout makes hangs visible. Running interactively, bypassing all permissions or restarting blindly defeats the purpose, adds risk or hides the cause.",
+      "why_incorrect": {
+        "A": "Needing a human to attach defeats the purpose of an unattended nightly job.",
+        "B": "Bypassing every check widens what the job can do, and still sets no turn or time limit or structured output to detect hangs.",
+        "C": "Restarting repeats the same hang without fixing its cause, and burns time and spend."
+      },
+      "module": "09-claude-code/09-headless-ci-and-agent-sdk.md",
+      "references": [
+        "https://code.claude.com/docs/en/headless"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-011",
+      "objective": "CCAR-P-7.1",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "architecture",
+      "scenario": "Proseware Analytics wants every engineer who clones its data-platform repository to get the same internal ticketing MCP server in Claude Code, without running setup commands by hand. The server needs a per-user API token, and security forbids tokens in version control.",
+      "question": "Which configuration approach best meets both requirements?",
+      "options": {
+        "A": "Define the server at project scope in a checked-in `.mcp.json`, reading each engineer's token from an environment variable",
+        "B": "Commit the server definition to `.mcp.json` with a shared service-account token inline, so it works the moment the repository is cloned",
+        "C": "Publish a wiki page telling each engineer to add the server at user scope with `claude mcp add` and paste in their own token",
+        "D": "Configure the server at local scope on one reference laptop, then copy that machine's `~/.claude.json` to every engineer's laptop"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "Project-scoped MCP servers live in `.mcp.json` at the repository root and are meant to be checked into version control so the whole team gets the same tools. `.mcp.json` supports environment variable expansion, so each engineer supplies their own token from their environment and no secret is committed. Claude Code asks each developer to approve project-scoped servers in interactive sessions.",
+      "why_incorrect": {
+        "B": "This puts a credential in version control, which security forbids, and a shared token removes per-user accountability.",
+        "C": "Manual per-developer setup is exactly what the team wants to avoid, and configurations drift between engineers.",
+        "D": "Local scope is per-user state in `~/.claude.json`; copying that file between machines is brittle and spreads one person's credentials."
+      },
+      "module": "09-claude-code/07-mcp-in-claude-code.md",
+      "references": [
+        "https://code.claude.com/docs/en/mcp"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-012",
+      "objective": "CCAR-P-7.2",
+      "type": "single",
+      "difficulty": "intermediate",
+      "category": "scenario",
+      "scenario": "Litware Labs' developers often ask Claude Code to fix an urgent bug while a long feature task is still running in another Claude Code session in the same checkout. The two sessions' edits collide, and developers keep stashing and restoring work to untangle them.",
+      "question": "Which workflow change best addresses this?",
+      "options": {
+        "A": "Pause the feature session, run `/clear`, fix the bug in that same session and checkout, then restart the feature",
+        "B": "Keep both sessions in one shared checkout, but tell each session in its prompt exactly which files it is allowed to modify",
+        "C": "Run each task in its own git worktree, for example with `claude --worktree <name>`, so sessions edit separate checkouts",
+        "D": "Hand the bug fix to a subagent inside the feature session so that both tasks are coordinated by one main session"
+      },
+      "answer": [
+        "C"
+      ],
+      "explanation": "A git worktree is a separate checkout on its own branch, so parallel Claude Code sessions in different worktrees cannot overwrite each other's edits. Claude Code supports this directly with `claude --worktree`, letting the bug fix and the feature proceed in parallel and merge through normal review.",
+      "why_incorrect": {
+        "A": "Clearing context discards the feature session's progress and serialises work that could safely run in parallel.",
+        "B": "Prompt-level file boundaries are not enforced, and both sessions still share one working tree and branch, so changes still mix.",
+        "D": "A subagent works in the same working directory, so the bug fix still lands in the feature branch's uncommitted changes."
+      },
+      "module": "09-claude-code/05-commands-skills-subagents.md",
+      "references": [
+        "https://code.claude.com/docs/en/common-workflows",
+        "https://code.claude.com/docs/en/worktrees"
+      ]
+    },
+    {
+      "id": "CCAR-P-D7-013",
+      "objective": "CCAR-P-7.3",
+      "type": "single",
+      "difficulty": "advanced",
+      "category": "troubleshooting",
+      "scenario": "Adatum Software's platform team added a `PostToolUse` hook to the repository's `.claude/settings.json` to run the code formatter after Claude edits a file, using the matcher `edit|write`. Developers report that edited files are never formatted, and no hook error appears in the transcript.",
+      "question": "What is the most effective way to diagnose and fix the problem?",
+      "options": {
+        "A": "Use `/hooks` to confirm the hook loaded under `PostToolUse`, then correct the case-sensitive matcher to `Edit|Write`",
+        "B": "Add a CLAUDE.md rule telling Claude to run the formatter itself after every edit, and remove the hook from settings entirely",
+        "C": "Move the hook from `PostToolUse` to `PreToolUse` so the formatter runs reliably on every file before Claude writes to it",
+        "D": "Make the formatter script exit with code 1 after it succeeds, so Claude Code prints its output in the transcript"
+      },
+      "answer": [
+        "A"
+      ],
+      "explanation": "The `/hooks` menu shows which hooks are loaded, for which event and from which settings file, which confirms whether the configuration is being read. Hook matchers compare against tool names as written and are case-sensitive, so `edit|write` never matches the `Edit` and `Write` tools; correcting the matcher fixes the silent failure.",
+      "why_incorrect": {
+        "B": "A CLAUDE.md rule is advisory rather than deterministic, and it abandons the hook without finding the root cause.",
+        "C": "`PreToolUse` fires before the edit, so it would format the old file contents, and it leaves the matcher bug in place.",
+        "D": "Exit code 1 signals a non-blocking error rather than success, and it does nothing to make the hook fire in the first place."
+      },
+      "module": "09-claude-code/06-hooks.md",
+      "references": [
+        "https://code.claude.com/docs/en/hooks-guide",
+        "https://code.claude.com/docs/en/hooks"
+      ]
+    }
+  ]
+}

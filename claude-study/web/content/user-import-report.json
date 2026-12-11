@@ -1,0 +1,33 @@
+{
+  "sourceId": "team-json-ai-certificates",
+  "inputFileName": "claude-340-cau-hoi-dap-an-giai-thich.json",
+  "inputSHA256": "8ea225b1205ffa942df42f39c6119f0d0c0c933b029e2a51cac8035ba374df1a",
+  "capturedAt": "2026-12-11",
+  "validationStatus": "passed",
+  "questionCount": 340,
+  "countsByCert": {
+    "CCAR-F": 60,
+    "CCAR-P": 70,
+    "CCDV-F": 70,
+    "CCAO-F": 70,
+    "CCDV-P": 70
+  },
+  "optionExplanationCount": 1406,
+  "multipleAnswerCount": 46,
+  "scenarioCount": 70,
+  "technicalReview": "not-independently-reviewed",
+  "examVersion": "not-declared-in-input",
+  "issues": [],
+  "importedQuestionCount": 340,
+  "importedCountsByCert": {
+    "CCAO-F": 70,
+    "CCDV-F": 70,
+    "CCDV-P": 70,
+    "CCAR-F": 60,
+    "CCAR-P": 70
+  },
+  "duplicates": [],
+  "nearDuplicateCandidates": [],
+  "quarantined": [],
+  "conflicts": []
+}
